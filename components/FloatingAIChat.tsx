@@ -49,9 +49,9 @@ const SECTION_CONTEXT: Record<string, ContextEntry> = {
     label: 'Selected work',
     color: '#38bdf8',
     questions: [
-      'How did he fix the KYC name matching problem?',
+      'How did he improve identity name matching?',
       'Why did he move from dual writes to change data capture?',
-      'How does he handle duplicate events?',
+      'How does he make event processing exactly-once?',
     ],
   },
   experience: {
