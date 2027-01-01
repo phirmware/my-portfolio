@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
-    { media: '(prefers-color-scheme: dark)', color: '#080b14' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0e14' },
   ],
 }
 
@@ -46,7 +46,7 @@ const personJsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB" suppressHydrationWarning className={`${inter.variable} ${mono.variable}`}>
-      <body className="bg-slate-50 font-sans text-slate-900 antialiased dark:bg-[#080b14] dark:text-slate-100">
+      <body className="bg-slate-50 font-sans text-slate-900 antialiased dark:bg-[#0b0e14] dark:text-slate-100">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

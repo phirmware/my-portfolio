@@ -15,14 +15,14 @@ export default function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'center',
           padding: '80px',
-          background: 'linear-gradient(135deg, #080b14 0%, #0f1630 60%, #1e1545 100%)',
+          background: 'linear-gradient(135deg, #0b0e14 0%, #0f1a22 60%, #0c2a2a 100%)',
           color: '#f1f5f9',
         }}
       >
-        <div style={{ display: 'flex', fontSize: 28, color: '#22d3ee', letterSpacing: 2 }}>SENIOR BACKEND ENGINEER</div>
+        <div style={{ display: 'flex', fontSize: 28, color: '#2dd4bf', letterSpacing: 2 }}>SENIOR BACKEND ENGINEER</div>
         <div style={{ display: 'flex', fontSize: 84, fontWeight: 800, marginTop: 16 }}>Chibuzor Ojukwu</div>
         <div style={{ display: 'flex', fontSize: 34, marginTop: 28, color: '#cbd5e1', maxWidth: 980, lineHeight: 1.35 }}>
-          Event-driven systems where every event has to take effect exactly once, and LLM tooling you can measure.
+          I find the problems worth fixing, write up the design and bring the team with me.
         </div>
       </div>
     ),

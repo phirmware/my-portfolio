@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import NavBar from '@/components/NavBar'
 import Hero from '@/components/Hero'
+import HowIWork from '@/components/HowIWork'
 import SelectedWork from '@/components/SelectedWork'
 import Experience from '@/components/Experience'
 import Projects from '@/components/Projects'
@@ -16,6 +17,7 @@ import { useActiveSection } from '@/hooks/useActiveSection'
 // picks whichever is most visible, so the chat can suggest relevant questions.
 const SECTION_IDS = [
   'hero',
+  'approach',
   'work',
   'experience',
   'projects',
@@ -47,6 +49,7 @@ export default function Home() {
 
       <main id="main" className="min-h-screen">
         <Hero onOpenChat={handleOpenChat} />
+        <HowIWork />
         <SelectedWork onAskQuestion={handleAskQuestion} />
         <Experience />
         <Projects onAskQuestion={handleAskQuestion} />

@@ -19,7 +19,7 @@ body {
 }
 
 ::selection {
-  background: rgba(34, 211, 238, 0.25);
+  background: rgba(45, 212, 191, 0.25);
   color: inherit;
 }
 
@@ -45,7 +45,7 @@ body {
 .typing-cursor::after {
   content: '▋';
   animation: blink 1s step-end infinite;
-  color: #22d3ee;
+  color: #2dd4bf;
   margin-left: 2px;
 }
 
