@@ -1,157 +1,116 @@
-# Chibuzor Ojukwu — Knowledge Base
+# Chibuzor Ojukwu: knowledge base
 
-This document is the primary source of truth for the AI assistant on Chibuzor's portfolio.
-It is semantically chunked and embedded into SQLite for vector-based RAG retrieval.
+This file is what the site's AI assistant knows. It is loaded in full into the assistant's prompt.
+Only put facts here that Chibuzor has confirmed, and keep it in step with lib/resume-data.ts and his CV.
 
----
+## Summary
 
-## Personal Background
+Chibuzor Ojukwu is a senior backend engineer based in the UK. He has worked in production since 2019, for companies in Nigeria, the US and the UK.
 
-Chibuzor Ojukwu (often called Chibu) is a Nigerian-born Senior Backend Engineer currently based in Leicester, United Kingdom. He relocated to the UK in 2022 after being sponsored on a Skilled Worker visa by Mindera UK, where he joined as a Senior Backend Engineer — a testament to the calibre of work he had already built up across his career in Nigeria and the US.
+For the last four years he has worked on the systems that move Avios between IAG Loyalty and its partners, where every event carries real value and has to take effect exactly once. Most of his work is about what happens when things go wrong: duplicate and out-of-order events, concurrent updates, and keeping the database and the events partners see in agreement. Being on call for those systems got him into building LLM tooling for incident triage, and into measuring whether that tooling is actually right.
 
-His engineering origin story is not a traditional one. Chibuzor studied Electrical and Electronics Engineering at the University of Port Harcourt, Nigeria — but while at university, his real ambition was to build software products. He wanted to create SaaS businesses, and that meant learning to code. He taught himself software development through Udemy courses and hands-on building, going from zero to freelancing and shipping real applications for paying clients while still a student.
+Main stack: Node.js, TypeScript, AWS (ECS, EC2, serverless), Redis, Datadog APM.
 
-What started as a means to an end — building products — became a deep craft. By the time he graduated, he had more practical engineering experience than most bootcamp graduates, and a builder's mentality that has defined his career ever since.
+## Background
 
----
+Chibuzor is from Nigeria and moved to the UK in 2022 to join Mindera as a senior backend engineer.
 
-## Why Backend and Infrastructure
+He studied Electrical and Electronics Engineering at the University of Port Harcourt (BEng, 2021). At university he wanted to build SaaS products, so he taught himself to code with online courses, then started freelancing and building applications for clients.
 
-Chibuzor's pull toward backend and infrastructure engineering was organic, not accidental. When he was building SaaS products independently, there was no Vercel, no managed everything — if you wanted your app on the internet, you provisioned a VPS, configured firewalls, managed Linux user permissions, set up SSL certificates with Let's Encrypt, and wired up Nginx for load balancing and reverse proxying. He did all of this from scratch, repeatedly, across multiple projects.
+He was drawn to the backend because he needed to understand how to build products end to end. At the time there were no platforms like Vercel, so he rented VPS servers and set up firewalls, security, user permissions, SSL with Let's Encrypt and load balancing with Nginx himself. That hands-on work showed him that the backend and infrastructure decide whether a product holds up in production.
 
-That hands-on exposure to the full stack — from React components down to server configuration and network security — gave him an end-to-end mental model of how software systems actually work in production. He naturally gravitated toward the backend and infrastructure layer because that is where he found the most leverage: the decisions made there determine whether a product survives real-world load, security vulnerabilities, and operational complexity. Frontend is the face of a product; the backend and infrastructure are its bones.
+## IAG Loyalty (Avios), via Mindera: July 2022 to present
 
----
+Role: Senior Backend Engineer, Avios Currency & Exchange. He is placed full-time at IAG Loyalty through Mindera, a software consultancy. Remote, UK.
 
-## Career Journey
+Scope: the event-driven systems behind Avios exchange. That means linking accounts and moving Avios between the seven airline programmes that use Avios (British Airways, Iberia, Aer Lingus, Vueling, Qatar Airways, Finnair and Loganair), plus conversions with Nectar and BPme Rewards. Avios has more than 70 million members. Event volume runs from a few thousand to hundreds of thousands an hour at peak, triggered by both member actions and automations, across inbound partner APIs, internal services and the webhooks the team publishes to partners.
 
-### Tizeti Network Limited — The Internship That Wasn't Ordinary (Jul 2019 – Jan 2020)
+### KYC name matching
 
-Tizeti was Chibuzor's first professional software engineering role, taken as an internship. By this point he had already worked across the full development pipeline — frontend with React, backend with Node.js, and server configuration from his freelance days. But Tizeti gave him his first taste of genuinely hard infrastructure problems at scale.
+Genuine members were failing KYC name checks because their account had no middle name, and the fix kept being to lower the match threshold. Lowering it risks letting the wrong people through. Chibuzor treated it as a measurement problem instead. He hand-labelled around 3,000 recent verifications and built a confusion-matrix dashboard showing true and false matches at any threshold. He used it to test a token-by-token Jaro-Winkler match with a penalty for missing names. Wrongly rejected members fell from around 400 to around 70 over the 10 days, with no extra false matches and a higher threshold than before. The dashboard refreshes from live logs and is now how the team tests matching changes. The new match is going out in shadow mode first.
 
-The company needed to deploy Facebook Magma — an open-source LTE/5G network orchestration platform backed by Meta — to provide VOIP services across Nigeria. The catch: Kubernetes was not a tool the existing team was familiar with. Chibuzor was. As an intern, he volunteered to take on the entire infrastructure setup: configuring dev, staging, and production environments using Vagrant and Kubernetes, and deploying Magma across all three.
+### From dual writes to change data capture (CDC)
 
-He successfully stood up the entire infrastructure, and as a side effect of going deep on the codebase, he ended up making contributions to the open-source Facebook Magma project itself — earning committer status. For an intern in his first professional role, setting up production Kubernetes clusters for a live telecommunications network serving 50,000+ subscribers across Nigeria and contributing to a 10,000+ star open-source project was a defining achievement. It set a tone for his career: find the hardest problem in the room and solve it.
+The data team found subscription events missing: one delete path never published its event. Chibuzor shipped a fix, then proposed moving from dual writes to change data capture so a missed publish can't happen again. He agreed delivery and ordering needs with the teams consuming the events, and designed a feature-flagged migration where each record stores who publishes it, so switching over can't drop or duplicate events. He built it on DynamoDB Streams with Terraform, with retries, failed events saved to S3, a redrive process and alerting, and walked the engineering team through the design. He shares design documents before implementing to get input early.
 
-### Stubenefits — Full Stack Breadth and Cloud Foundations (Jun 2020 – Jun 2021)
+### Idempotency and concurrency control
 
-After Tizeti, Chibuzor joined Stubenefits, a US-based startup, as a Fullstack Engineer. This role rounded out his cloud and DevOps fundamentals significantly. He worked with Angular and Node.js on the product side, but more importantly deepened his GCP expertise — Pub/Sub, Firestore, Firebase, Cloud Functions, and serverless architecture became core tools. It was also where he learned to collaborate seriously as part of an engineering team: GitLab CI/CD, disciplined Git workflows, code review culture, and writing real test coverage — both unit and end-to-end.
+Duplicate events were causing outages. He introduced idempotent processing and concurrency control across the team's async and serverless workloads, so an event that arrives twice, or two workers touching the same account, no longer double-applies value. Duplicates stopped causing outages, and this is now the team standard for new services.
 
-He redesigned parts of the compute layer, migrating Node.js services to Golang Cloud Functions, and architected GDPR-compliant data models for the platform. He also integrated Stripe and Plaid APIs to enable real-time ACH transactions, getting his first exposure to the care and precision required when handling financial data in production.
+### Plug-in partner architecture
 
-### Outlier (Masterclass Sister Company) — Performance Engineering at Scale (Sep 2021 – Jul 2022)
+He moved legacy services onto a plug-in partner architecture, so onboarding a new partner no longer means changing core code. Partner onboarding went from around 4 months to about 1.
 
-Outlier.org — a sister company to Masterclass.com — was where Chibuzor's instincts around performance and systems engineering were truly sharpened. The platform served over 100,000 users with real-time scheduling synchronisation, and the engineering culture here was intensely focused on building systems optimised for speed and low latency.
+### LLM incident-triage agent with evals
 
-He learned to think carefully about the Node.js event loop — writing non-blocking, asynchronous code that handles large volumes of data without choking the runtime. He worked extensively with Golang for data pipeline work, processing 10 million+ records daily with exactly-once semantics. He also collaborated across a large network of integrations and worked alongside teams that held very high standards for code readability and maintainability. This role transformed his sense of what "production-grade" actually means.
+He was the only on-call engineer for a stretch. On his own initiative he built an LLM agent for incident triage, with evals that check its answers. Investigating an incident went from around 15 minutes to under 5. He is now extending it to handle common incidents on its own and flag unusual ones for an engineer. He has also built RAG pipelines used by engineering and finance.
 
-He led the migration from a synchronous REST architecture to an event-driven pub/sub model using GCP Pub/Sub and Cloud Functions — tripling system throughput from 1,500 to 5,000 events per second. He also established reliability SLAs including 99.9% uptime and sub-500ms p95 latency targets.
+### Partner webhook platform
 
-### Mindera (Client: IAGL / Avios) — Senior Engineering and AI at Scale (Jul 2022 – Present)
+He led the rebuild of the partner webhook platform, a Stripe-style integration that pushes events to partners' own endpoints so they can track what happens to their members' accounts. On an ordinary day, with no campaigns or automation runs, it delivers around 100 events a second, peaking above 200. He is now leading the rollout of a new, more stable webhook version.
 
-Mindera is where Chibuzor has done his most consequential and senior work. He was brought to the UK on a Skilled Worker visa specifically for this role — a strong signal of how highly he was regarded. At Mindera he works as a Senior Backend and DevOps Engineer embedded with IAGL (International Airlines Group Loyalty), the company behind the Avios loyalty programme.
+### Partners and mentoring
 
-In practice this means building and maintaining complex integrations with some of Europe's largest airlines: British Airways, Iberia, Vueling, Aer Lingus, as well as loyalty brands like Nectar and Qatar Airways. The domain is deeply technical — OAuth 2.0 flows, secure partner onboarding, event-driven microservices, high-throughput data pipelines, and multi-region AWS infrastructure — all operating in a regulated financial services context where $5M+ in transactions flow through the system every month.
+He runs discovery calls and demos with partners' engineering, product and business teams before the team builds, to agree data flows and failure cases. He delivered two-way Avios exchange with Qatar Airways Privilege Club, plus the BP and Nectar integrations. He mentors engineers joining the team by walking them through how the systems work, code reviews and pair programming. He takes part in the on-call rotation.
 
-He has modernised 5 monolithic services into TypeScript microservices on AWS Lambda and ECS, led the full infrastructure-as-code migration of 100+ manual AWS resources to Terraform and Serverless Framework, and established company-wide observability standards using Datadog APM. He carries on-call responsibilities via PagerDuty and plays a technical leadership role in architecture reviews and incident response.
+## Outlier.org: September 2020 to July 2022
 
-Beyond the core platform work, he has also been working on AI-powered tooling: building agentic systems for incident identification and resolution (starting as an internal tool giving engineers natural language access to databases and APIs), and fine-tuning open-source LLMs for fraud detection.
+Senior Backend Engineer on contract, remote, for a US company. Outlier.org was working on systems built for speed and low latency, with many integrations. He wrote non-blocking Node.js code that handles large amounts of data without blocking the event loop.
 
----
+- Replaced manual scheduling and operational jobs on GCP with automation that kept internal tools and third-party systems in sync in real time.
+- Built backups and idempotent migration pipelines, so data moves between systems could be re-run safely without leaving anything inconsistent.
 
-## Clouddley — Co-Founder and CTO
+## Stubenefits: June 2020 to June 2021
 
-One of Chibuzor's proudest — and most formative — experiences is co-founding Clouddley (clouddley.com), a self-hosted Platform-as-a-Service with the tagline "Deploy anywhere. Own everything." He served as CTO, owning the entire technical architecture and vision.
+Full Stack Engineer on contract, remote, for a US company. He worked with Angular, Node.js and Google Cloud (Pub/Sub, Firestore, Firebase, Cloud Functions), used GitLab CI, and wrote unit and end-to-end tests as part of a team.
 
-Clouddley enables developers and engineering teams to deploy applications, databases, and AI workloads to their own VPS with zero-downtime deployments, one-click provisioning of databases (PostgreSQL, MySQL, MongoDB, Redis, NATS, RabbitMQ), managed SSL, DDoS protection, secret management, and built-in load balancing — without requiring DevOps expertise. The platform supports multi-cloud flexibility across providers, avoiding vendor lock-in. Features include automatic rollback, Slack/Email/Telegram/WhatsApp deployment notifications, and Git integration with Dockerfile support.
+- Built Node.js services on Google App Engine integrating Stripe for payments and Plaid for bank data.
+- Redesigned the Firestore data model and security rules, cutting unauthorised access by 95% and bringing data handling in line with GDPR.
 
-Clouddley v2 is live and running in production with real users. The platform targets SaaS developers and engineering teams from MVPs through to products serving millions of users — essentially giving teams the ease of Heroku or Railway while keeping full infrastructure ownership.
+## Tizeti: June 2019 to January 2020
 
-This was not a side project. Running Clouddley as CTO meant handling everything: product strategy, engineering trade-offs, customer conversations, feature prioritisation, managing engineers, and the relentless reality of running a business. It shaped how Chibuzor evaluates technical decisions — always with an eye on business impact, not just technical elegance.
+Full Stack Engineer, part-time, Lagos, Nigeria. His first software engineering role. The company needed to set up Magma (Meta's open-source mobile core network platform), and the team wasn't familiar with Kubernetes, but he was. He took on setting up the development, staging and production environments with tools like Vagrant and Kubernetes, and made small contributions to the Magma project along the way.
 
----
+- Helped deploy and run Kubernetes clusters on AWS for Magma, extending 4G LTE coverage on Tizeti's network.
+- Built internal Node.js monitoring tools that helped the team find and fix incidents faster.
 
-## The AI and LLM Engineering Pivot
+## Projects
 
-Chibuzor's interest in AI engineering grew from genuine curiosity about how modern agentic systems work under the hood. Using tools like Claude Code triggered a desire to understand the architecture behind them — not just consume them as a user, but build with them as an engineer. He dug into the fundamentals: how LLMs process context, how retrieval-augmented generation works, how tool calling and agentic loops are structured, and how to evaluate model quality in production.
+### RAGBench (2026, open source)
 
-The most technically demanding AI work he has done is fine-tuning an open-source LLM using QLoRA (Quantized Low-Rank Adaptation). This involved the full ML pipeline: data collection and preprocessing, removing statistical outliers, ensuring dataset completeness and relevance, quantising the base model, training the LoRA adaptors, applying them to targeted layers of the main model, and running inference and evaluation using Hugging Face tooling. The resulting model was applied to fraud detection on financial transaction patterns — a production use case with real stakes.
+github.com/phirmware/ragbench. A benchmark for RAG pipelines on the Vectara Open RAGBench dataset: 397 arXiv papers and 3,045 questions. It compares embedding models (OpenAI, and local Ollama models such as nomic-embed-text, embeddinggemma and qwen3), chunking strategies (including semantic chunking by sentence similarity) and retrieval settings, scored with MRR, nDCG, Recall@K and Precision@K. A dashboard compares runs side by side and filters by query type. A 100-question sample mode allows quick iterations. Built with Node.js, Qdrant, OpenAI and Ollama. He built it because most people judge RAG quality by asking a few questions and eyeballing the answers.
 
-He has also built a production agentic system for incident identification and resolution at Mindera — an internal tool that gives engineers natural language access to databases and APIs, using RAG for grounding, to assist with diagnosing and resolving incidents faster.
+### i-human (open source)
 
-Chibuzor is now actively looking for an AI engineering role where he can apply and deepen this expertise. He is particularly interested in the intersection of robust backend engineering and LLM systems — building AI products that are not just impressive demos, but reliable, observable, and scalable in production.
+github.com/phirmware/i-human. A local-first memory CLI for LLMs in TypeScript, modelled on how human memory works. Conversations create working memories. Similar working memories are clustered by vector similarity, summarised by the LLM and promoted to short-term memory, and stable, important ones are promoted to long-term memory. Each layer decays at its own rate, pinned memories never decay, and every memory traces back to where it came from. Retrieval combines vector search, keyword matching and recency using Reciprocal Rank Fusion. Daily markdown logs are append-only. It works with OpenAI or local Ollama models and has a pluggable tool system. Stack: TypeScript, SQLite (better-sqlite3), text-embedding-3-small, Vitest.
 
----
+### Clouddley (2022 to 2025)
 
-## Technical Philosophy and Working Style
+Co-founded with a friend; Chibuzor was the engineering lead, outside his day job. Clouddley let teams deploy apps, databases and message brokers to their own servers and VMs with a managed-platform experience. The backend was mostly Go. It offered zero-downtime deploys to plain VMs with instant rollback, one-click Postgres, MySQL, MongoDB, Redis, NATS and RabbitMQ, and a Go CLI. He took it from an AWS-only first release to v2 in late 2025. It ran in production with customers for about three years. Beyond engineering he dealt with customers, feature requests, business requirements and trade-offs, and led a team of engineers. It didn't get the traction they hoped for, but it is the experience he is proudest of.
 
-**On system design:** Chibuzor approaches system design by demanding clarity upfront. He wants all requirements defined — not assumed — and actively probes edge cases before a single line of code is written. He typically proposes three solution options for any significant design problem, each with different trade-off profiles, so the team can make an informed decision rather than defaulting to the first idea. Good architecture is a conversation, not a decree.
+## How he works
 
-**On backend vs frontend:** He has always believed that leverage in software engineering lives in the infrastructure and backend layer. The decisions made there — about data models, event flows, failure modes, and scaling strategies — determine the long-term health of a product. He has deep respect for frontend engineering but his instinct is always to ensure the foundation is right.
+- System design: he gets requirements defined rather than assumed, asks about edge cases early, and usually proposes about three options with different trade-offs so the team can choose.
+- Good engineering culture to him: everyone has a voice, opinions are discussed openly, the team follows good engineering practice and is willing to improve what exists.
+- He writes design documents before building and walks the team through them.
+- He cares about reliability work that is easy to skip: idempotency, ordering, retries, alerting and knowing something is wrong before a partner tells you.
+- He got into LLM engineering through curiosity about how agentic tools such as Claude Code work, and dug into how they are built. His view: an agent is only useful if you can measure whether its answers are right, so he builds evals alongside agents.
 
-**On infrastructure as code:** Chibuzor is a genuine believer in IaC, not just a practitioner. He has lived through the alternative — manually configured AWS resources that no one fully understands, environments that cannot be reproduced, and configuration drift that causes 2am incidents. Migrating 100+ resources to Terraform at Mindera was not a box-ticking exercise; it was about giving the team the ability to version, review, and reproduce infrastructure the same way they review and reproduce application code.
+## Skills
 
-**On engineering culture:** Good culture, to Chibuzor, means every engineer on the team has a real voice. Opinions are discussed openly, not deferred to seniority. The team cares about craft — following good engineering practices, writing maintainable code, investing in observability — and is genuinely willing to improve on what already exists. He has no patience for cultures that treat technical debt as permanent or treat code review as a rubber stamp.
+- Languages: TypeScript / Node.js, Go, Python
+- Systems: event-driven architecture, idempotency and exactly-once processing, concurrency control, change data capture, webhooks, background workers
+- Infrastructure: AWS (ECS, EC2, serverless, DynamoDB Streams), GCP, Kubernetes, Docker, Redis, Datadog APM, Terraform
+- AI: LLM agents, RAG, evals
 
-**On mentorship:** He believes strongly in growing the engineers around him. He has led RFC processes for architecture decisions, established on-call training programmes, and authored internal documentation and runbooks specifically to lower the barriers for less experienced engineers. Great engineers make their teams better — not just their own output.
+## Education and certification
 
----
+- BEng Electrical and Electronics Engineering, University of Port Harcourt (2021)
+- Google Generative AI Leader certification (2026)
 
-## What He Is Looking For Next
+## Contact
 
-Chibuzor is actively exploring new senior engineering opportunities, with a strong preference for roles at the intersection of backend engineering and AI/LLM systems. His ideal next role is at a company building AI-native products or applying LLM technology to meaningful problems in production — not AI as a feature, but AI as the core of the product.
-
-He brings a rare combination: deep distributed systems and cloud infrastructure experience (the kind that makes AI systems actually reliable in production) combined with genuine hands-on LLM engineering experience including RAG pipelines, agentic workflows, and model fine-tuning. He is not a data scientist pivoting into AI engineering — he is a senior backend engineer who has gone deep on the AI layer.
-
-He is open to remote and hybrid roles. He is based in Leicester, UK and is a UK visa holder, so he does not require sponsorship for UK-based roles.
-
----
-
-## Key Technical Skills (Quick Reference)
-
-- **Languages:** Node.js (Expert), TypeScript (Expert), Golang (Proficient), JavaScript ES6+
-- **Cloud:** AWS (Lambda, ECS/Fargate, S3, SNS/SQS, CloudWatch, Step Functions, API Gateway, DynamoDB, RDS), GCP (Cloud Functions, Pub/Sub, Cloud Run, Firestore, App Engine)
-- **AI/LLM:** RAG pipelines, agentic workflows, LLM fine-tuning (QLoRA), prompt engineering, model evaluation, vector databases, embeddings, tool calling
-- **Infrastructure/DevOps:** Terraform, Serverless Framework, Docker, Kubernetes, Helm, AWS CDK
-- **Databases:** PostgreSQL, MySQL, Redis, DynamoDB, Firestore, MongoDB
-- **Messaging:** AWS SNS/SQS, RabbitMQ, Kafka, EventBridge, GCP Pub/Sub
-- **Observability:** Datadog APM, CloudWatch, Prometheus, Grafana, PagerDuty
-- **CI/CD:** GitHub Actions, GitLab CI, Bitbucket Pipelines, Travis CI
-- **Architecture:** Microservices, Event-Driven Architecture, Domain-Driven Design, REST, GraphQL, Serverless, OAuth 2.0
-
----
-
-## Open Source Projects
-
-### RAGBench — RAG Evaluation Framework
-
-RAGBench (github.com/phirmware/ragbench) is an open-source benchmarking framework Chibuzor built to rigorously evaluate and compare RAG pipeline quality. A core frustration in the LLM engineering space is that most people eyeball RAG quality — they ask a few questions and call it good. RAGBench brings real rigour to the process.
-
-The framework uses the Vectara Open RAGBench dataset, which consists of 397 arXiv scientific papers and 3,045 real-world questions, as the evaluation corpus. It evaluates pipelines on standard information retrieval metrics: MRR (Mean Reciprocal Rank), nDCG (Normalised Discounted Cumulative Gain), Recall@K, and Precision@K. It supports multiple embedding providers — OpenAI API and Ollama models (nomic-embed-text, embeddinggemma, qwen3) — and implements semantic chunking based on sentence similarity.
-
-The interactive dashboard lets you compare evaluation runs side-by-side and filter by query characteristics, making it easy to understand where a pipeline performs well and where it degrades. A quick-test mode using a 100-question subset enables faster iteration during development. The project demonstrates Chibuzor's approach to AI engineering: not just building RAG pipelines, but building the tooling to know whether they actually work.
-
-Tech stack: Node.js, TypeScript, Qdrant (vector database), Express.js, OpenAI API, Ollama.
-
-### i-human — Cognitive Memory CLI
-
-i-human (github.com/phirmware/i-human) is a local-first agentic CLI that models how human memory actually works, built in TypeScript. It was born from Chibuzor's curiosity about memory architecture in agentic AI systems — most AI assistants have a flat, undifferentiated context window, but human cognition is layered, selective, and lossy in specific ways.
-
-i-human simulates three memory layers: working memory (the active conversation context), short-term memory (recent interactions, decaying over time), and long-term memory (consolidated, salient information that persists across sessions). Vector embeddings and semantic search power memory retrieval — when you say something in a new conversation, relevant memories from past sessions are surfaced automatically.
-
-The system implements salience-based memory decay (not all memories are equal — frequently accessed or emotionally significant ones persist longer) and automatic consolidation (short-term memories that meet a salience threshold are promoted to long-term). Append-only Markdown audit logs make the memory lifecycle transparent. The architecture is pluggable — it works with both OpenAI (cloud) and Ollama (local, privacy-preserving).
-
-Tech stack: TypeScript (strict, ESM), OpenAI SDK, Ollama, SQLite (WAL mode via better-sqlite3), text-embedding-3-small, Vitest.
-
----
-
-## Quick Facts
-
-- **Location:** Leicester, United Kingdom
-- **Nationality:** Nigerian | UK Skilled Worker Visa holder (no sponsorship needed for UK roles)
-- **Years of experience:** 7+
-- **Availability:** Actively looking — open to senior backend, AI engineering, and staff engineer roles
-- **Contact:** chibuzorojukwu@gmail.com
-- **LinkedIn:** linkedin.com/in/phirmware
-- **GitHub:** github.com/phirmware
-- **Education:** B.Eng Electrical and Electronics Engineering, University of Port Harcourt, Nigeria
+- Email: chibuzor.ojukwu@gmail.com (the quickest way to reach him)
+- LinkedIn: linkedin.com/in/phirmware
+- GitHub: github.com/phirmware
+- He is focused on his current role, and always happy to talk about event-driven systems, reliability and LLM tooling.
