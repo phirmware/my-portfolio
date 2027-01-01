@@ -2,147 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------- Google Fonts ---------- */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Fonts are loaded with next/font in app/layout.tsx (no render-blocking @import). */
 
-/* ---------- CSS custom properties ---------- */
-:root {
-  --bg: #f8faff;
-  --surface: #ffffff;
-  --border: rgba(0, 0, 0, 0.08);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --accent-cyan: #0891b2;
-  --accent-violet: #7c3aed;
-}
-
-.dark {
-  --bg: #080b14;
-  --surface: #0f1320;
-  --border: rgba(255, 255, 255, 0.07);
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --accent-cyan: #22d3ee;
-  --accent-violet: #a78bfa;
-}
-
-/* ---------- Base ---------- */
 html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
-  background-color: var(--bg);
-  color: var(--text-primary);
-  font-family: 'Inter', system-ui, sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* ---------- Scrollbar ---------- */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.4);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.7);
-}
-
-/* ---------- Selection ---------- */
 ::selection {
   background: rgba(34, 211, 238, 0.25);
   color: inherit;
 }
 
-/* ---------- Dot grid background ---------- */
+@layer components {
+  /* Shared surface for cards in both themes */
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40
+           dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none;
+  }
+}
+
+/* Dot grid background for the hero */
 .dot-grid {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.07) 1px, transparent 1px);
   background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+}
+.dark .dot-grid {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
 }
 
-/* ---------- Gradient text ---------- */
-.gradient-text {
-  background: linear-gradient(135deg, #22d3ee 0%, #818cf8 50%, #a78bfa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-text-light {
-  background: linear-gradient(135deg, #0891b2 0%, #4f46e5 50%, #7c3aed 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ---------- Glass card ---------- */
-.glass-card {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
-}
-
-.dark .glass-card {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-/* ---------- Gradient border on hover ---------- */
-.gradient-border {
-  position: relative;
-  background-clip: padding-box;
-}
-.gradient-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, #22d3ee, #818cf8, #a78bfa);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-.gradient-border:hover::before {
-  opacity: 1;
-}
-
-/* ---------- Section reveal ---------- */
-.section-reveal {
-  opacity: 0;
-  transform: translateY(24px);
-}
-
-/* ---------- Typing cursor ---------- */
+/* Streaming cursor used by the chat */
 .typing-cursor::after {
   content: '▋';
   animation: blink 1s step-end infinite;
-  color: var(--accent-cyan);
+  color: #22d3ee;
   margin-left: 2px;
 }
 
-/* ---------- Chat bubble ---------- */
-.chat-bubble-user {
-  background: linear-gradient(135deg, #0891b2, #4f46e5);
-}
-.dark .chat-bubble-user {
-  background: linear-gradient(135deg, #0e7490, #4338ca);
-}
-
-/* ---------- Noise texture overlay (subtle) ---------- */
-.noise::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-  pointer-events: none;
-  border-radius: inherit;
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
 }
