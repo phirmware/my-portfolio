@@ -24,7 +24,7 @@ export default function Projects({ onAskQuestion }: { onAskQuestion: (q: string)
                     href={p.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:text-cyan-700 dark:text-slate-400 dark:hover:text-cyan-300"
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300"
                     aria-label={`Open ${p.title} (${p.linkLabel})`}
                   >
                     {p.linkLabel} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />

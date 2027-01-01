@@ -27,9 +27,18 @@ interface ContextEntry {
 
 // ---- Suggested questions per section ----
 const SECTION_CONTEXT: Record<string, ContextEntry> = {
+  approach: {
+    label: 'How I work',
+    color: '#2dd4bf',
+    questions: [
+      'How does he decide which problems are worth fixing?',
+      'How does he roll out risky changes safely?',
+      'How does he get other teams on board?',
+    ],
+  },
   hero: {
     label: 'Home',
-    color: '#22d3ee',
+    color: '#2dd4bf',
     questions: [
       'Give me the 30-second version of his background',
       'What kind of problems does he like working on?',
@@ -38,7 +47,7 @@ const SECTION_CONTEXT: Record<string, ContextEntry> = {
   },
   work: {
     label: 'Selected work',
-    color: '#a78bfa',
+    color: '#38bdf8',
     questions: [
       'How did he fix the KYC name matching problem?',
       'Why did he move from dual writes to change data capture?',
@@ -56,7 +65,7 @@ const SECTION_CONTEXT: Record<string, ContextEntry> = {
   },
   projects: {
     label: 'Projects',
-    color: '#a78bfa',
+    color: '#38bdf8',
     questions: [
       'What is RAGBench and why did he build it?',
       'How does i-human model memory?',
@@ -65,7 +74,7 @@ const SECTION_CONTEXT: Record<string, ContextEntry> = {
   },
   about: {
     label: 'About',
-    color: '#34d399',
+    color: '#fbbf24',
     questions: [
       'How did he get into software engineering?',
       'Why backend rather than frontend?',
@@ -74,7 +83,7 @@ const SECTION_CONTEXT: Record<string, ContextEntry> = {
   },
   contact: {
     label: 'Contact',
-    color: '#34d399',
+    color: '#fbbf24',
     questions: [
       "What's the best way to reach him?",
       'What topics is he happy to talk about?',
@@ -83,7 +92,7 @@ const SECTION_CONTEXT: Record<string, ContextEntry> = {
   },
   'exp-iag': {
     label: 'IAG Loyalty',
-    color: '#22d3ee',
+    color: '#2dd4bf',
     questions: [
       'What does he work on at IAG Loyalty?',
       'Tell me about the partner webhook platform',
@@ -92,7 +101,7 @@ const SECTION_CONTEXT: Record<string, ContextEntry> = {
   },
   'exp-outlier': {
     label: 'Outlier.org',
-    color: '#a78bfa',
+    color: '#38bdf8',
     questions: [
       'What did he build at Outlier.org?',
       'Why did his migration pipelines need to be idempotent?',
@@ -110,7 +119,7 @@ const SECTION_CONTEXT: Record<string, ContextEntry> = {
   },
   'exp-tizeti': {
     label: 'Tizeti',
-    color: '#34d399',
+    color: '#fbbf24',
     questions: [
       'What did he do on the Magma project at Tizeti?',
       'How did he get into Kubernetes?',
@@ -133,7 +142,7 @@ function TypingDots() {
       {[0, 1, 2].map(i => (
         <motion.div
           key={i}
-          className="w-1.5 h-1.5 rounded-full bg-cyan-400"
+          className="w-1.5 h-1.5 rounded-full bg-teal-400"
           animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }}
         />
@@ -162,7 +171,7 @@ function RateLimitedInput({ secondsLeft }: { secondsLeft: number }) {
       <p className="text-xs text-slate-400 leading-relaxed">
         <span className="text-white font-semibold">Whoa, easy there!</span> Even AI assistants need
         a breather after {MAX_QUESTIONS} questions. I&apos;ll be back in{' '}
-        <span className="text-cyan-400 font-bold tabular-nums">
+        <span className="text-teal-400 font-bold tabular-nums">
           {secondsLeft >= 60
             ? `${Math.ceil(secondsLeft / 60)}m`
             : `${secondsLeft}s`}
@@ -172,7 +181,7 @@ function RateLimitedInput({ secondsLeft }: { secondsLeft: number }) {
       {/* Countdown progress bar */}
       <div className="h-1 rounded-full bg-white/8 overflow-hidden">
         <motion.div
-          className="h-full bg-gradient-to-r from-cyan-500 to-violet-500 rounded-full"
+          className="h-full bg-gradient-to-r from-teal-500 to-indigo-500 rounded-full"
           initial={{ width: '0%' }}
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.5, ease: 'linear' }}
@@ -301,7 +310,7 @@ export default function FloatingAIChat({
                        shadow-2xl shadow-black/50 border border-white/10 flex flex-col
                        max-h-[70dvh] sm:max-h-[calc(100dvh-7rem)]"
             style={{
-              background: 'rgba(10, 13, 25, 0.97)',
+              background: 'rgba(13, 17, 24, 0.97)',
               backdropFilter: 'blur(20px)',
               WebkitBackdropFilter: 'blur(20px)',
               transformOrigin: 'bottom right',
@@ -309,10 +318,10 @@ export default function FloatingAIChat({
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3
-                            bg-gradient-to-r from-cyan-500/10 to-violet-500/10
+                            bg-gradient-to-r from-teal-500/10 to-indigo-500/10
                             border-b border-white/5">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                <div className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
                 <span className="text-sm font-semibold text-white">Ask about Chibuzor</span>
                               </div>
               <div className="flex items-center gap-3">
@@ -406,20 +415,20 @@ export default function FloatingAIChat({
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
                         message.role === 'user'
-                          ? 'bg-gradient-to-br from-violet-500 to-indigo-600'
-                          : 'bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-400/30'
+                          ? 'bg-gradient-to-br from-indigo-500 to-indigo-600'
+                          : 'bg-gradient-to-br from-teal-500/20 to-indigo-500/20 border border-teal-400/30'
                       }`}
                     >
                       {message.role === 'user' ? (
                         <User className="w-3 h-3 text-white" />
                       ) : (
-                        <Bot className="w-3 h-3 text-cyan-400" />
+                        <Bot className="w-3 h-3 text-teal-400" />
                       )}
                     </div>
                     <div
                       className={`max-w-[80%] rounded-xl px-3 py-2 text-[13px] leading-relaxed whitespace-pre-wrap ${
                         message.role === 'user'
-                          ? 'bg-gradient-to-br from-cyan-600 to-violet-600 text-white rounded-br-sm'
+                          ? 'bg-gradient-to-br from-teal-600 to-indigo-600 text-white rounded-br-sm'
                           : 'bg-white/5 border border-white/8 text-slate-300 rounded-bl-sm'
                       } ${
                         message.role === 'assistant' && isLoading && idx === messages.length - 1
@@ -439,8 +448,8 @@ export default function FloatingAIChat({
                   animate={{ opacity: 1, y: 0 }}
                   className="flex items-end gap-2"
                 >
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-400/30 flex items-center justify-center shrink-0">
-                    <Bot className="w-3 h-3 text-cyan-400" />
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-teal-500/20 to-indigo-500/20 border border-teal-400/30 flex items-center justify-center shrink-0">
+                    <Bot className="w-3 h-3 text-teal-400" />
                   </div>
                   <div className="bg-white/5 border border-white/8 rounded-xl rounded-bl-sm">
                     <TypingDots />
@@ -488,7 +497,7 @@ export default function FloatingAIChat({
                         disabled={isLoading}
                         className="flex-1 px-3 py-2 rounded-xl text-base sm:text-xs
                                    bg-white/5 border border-white/8 text-white placeholder-slate-600
-                                   focus:outline-none focus:border-cyan-400/40 focus:ring-1 focus:ring-cyan-400/15
+                                   focus:outline-none focus:border-teal-400/40 focus:ring-1 focus:ring-teal-400/15
                                    disabled:opacity-50 transition-colors"
                         maxLength={500}
                       />
@@ -496,9 +505,9 @@ export default function FloatingAIChat({
                         type="submit"
                         aria-label="Send"
                         disabled={isLoading || !input.trim()}
-                        className="p-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white
+                        className="p-2 rounded-xl bg-gradient-to-r from-teal-500 to-indigo-600 text-white
                                    disabled:opacity-40 disabled:cursor-not-allowed
-                                   hover:from-cyan-400 hover:to-violet-500 transition-all duration-200"
+                                   hover:from-teal-400 hover:to-indigo-500 transition-all duration-200"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.9 }}
                       >
@@ -528,9 +537,9 @@ export default function FloatingAIChat({
               className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium
                          bg-white border border-slate-200 text-slate-700 hover:text-slate-900
                          dark:bg-[#0f1320] dark:border-white/10 dark:text-slate-300 dark:hover:text-white
-                         hover:border-cyan-400/50 transition-all duration-200 shadow-lg"
+                         hover:border-teal-400/50 transition-all duration-200 shadow-lg"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse shrink-0" />
               Ask my AI assistant
             </button>
           </motion.div>
@@ -543,8 +552,8 @@ export default function FloatingAIChat({
         aria-label={isOpen ? 'Close AI assistant' : 'Open AI assistant'}
         aria-expanded={isOpen}
         className="relative w-14 h-14 rounded-full flex items-center justify-center
-                   bg-gradient-to-br from-cyan-500 to-violet-600
-                   shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50
+                   bg-gradient-to-br from-teal-500 to-indigo-600
+                   shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50
                    transition-shadow duration-300"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.92 }}
@@ -578,7 +587,7 @@ export default function FloatingAIChat({
           <motion.span
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-cyan-400 text-slate-900
+            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-teal-400 text-slate-900
                        text-xs font-bold flex items-center justify-center"
           >
             {unreadCount}

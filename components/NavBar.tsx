@@ -5,6 +5,7 @@ import { Menu, Sparkles, X } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 
 const NAV_LINKS = [
+  { id: 'approach', label: 'Approach' },
   { id: 'work', label: 'Work' },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
@@ -33,7 +34,7 @@ export default function NavBar({ onOpenChat, activeSection }: { onOpenChat: () =
     <header
       className={`fixed inset-x-0 top-0 z-40 backdrop-blur-md transition-colors duration-300 ${
         scrolled || isOpen
-          ? 'border-b border-slate-200 bg-slate-50/85 dark:border-white/10 dark:bg-[#080b14]/85'
+          ? 'border-b border-slate-200 bg-slate-50/85 dark:border-white/10 dark:bg-[#0b0e14]/85'
           : 'border-b border-transparent bg-transparent'
       }`}
     >
@@ -42,7 +43,7 @@ export default function NavBar({ onOpenChat, activeSection }: { onOpenChat: () =
       </a>
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8">
         <a href="#hero" className="flex items-center gap-2.5 font-semibold text-slate-900 dark:text-white" aria-label="Chibuzor Ojukwu, back to top">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-violet-600 text-xs font-bold text-white">CO</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-500 to-sky-600 text-xs font-bold text-white">CO</span>
           <span className="hidden text-sm sm:inline">Chibuzor Ojukwu</span>
         </a>
 
@@ -68,7 +69,7 @@ export default function NavBar({ onOpenChat, activeSection }: { onOpenChat: () =
             type="button"
             onClick={onOpenChat}
             className="hidden items-center gap-1.5 rounded-full border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-700 transition-colors
-                       hover:border-cyan-600 hover:text-cyan-700 sm:inline-flex dark:border-white/15 dark:text-slate-200 dark:hover:border-cyan-400 dark:hover:text-cyan-300"
+                       hover:border-teal-600 hover:text-teal-700 sm:inline-flex dark:border-white/15 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:text-teal-300"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden /> Ask AI
           </button>
@@ -101,7 +102,7 @@ export default function NavBar({ onOpenChat, activeSection }: { onOpenChat: () =
           <button
             type="button"
             onClick={() => { setIsOpen(false); onOpenChat() }}
-            className="mt-4 inline-flex items-center gap-2 text-base font-medium text-cyan-700 dark:text-cyan-300"
+            className="mt-4 inline-flex items-center gap-2 text-base font-medium text-teal-700 dark:text-teal-300"
           >
             <Sparkles className="h-4 w-4" aria-hidden /> Ask my AI assistant
           </button>

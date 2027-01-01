@@ -46,7 +46,7 @@ export default function About() {
               <ul className="mt-3 space-y-2">
                 {resumeData.education.map(e => (
                   <li key={e.title} className="flex gap-3 text-sm">
-                    <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-violet-600 dark:text-violet-300" aria-hidden />
+                    <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" aria-hidden />
                     <span className="text-slate-700 dark:text-slate-300">
                       {e.title} <span className="text-slate-500 dark:text-slate-400">· {e.place}, {e.year}</span>
                     </span>

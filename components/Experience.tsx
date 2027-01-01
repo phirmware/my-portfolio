@@ -12,7 +12,7 @@ export default function Experience() {
         <ol className="relative space-y-6 border-l border-slate-200 pl-6 sm:pl-8 dark:border-white/10">
           {resumeData.experience.map(job => (
             <li key={job.id} id={`exp-${job.id}`} className="relative scroll-mt-24">
-              <span className="absolute -left-[31px] top-2 h-3 w-3 rounded-full border-2 border-cyan-500 bg-slate-50 sm:-left-[39px] dark:bg-[#080b14]" aria-hidden />
+              <span className="absolute -left-[31px] top-2 h-3 w-3 rounded-full border-2 border-teal-500 bg-slate-50 sm:-left-[39px] dark:bg-[#0b0e14]" aria-hidden />
               <Reveal>
                 <div className="card p-6">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
@@ -20,7 +20,7 @@ export default function Experience() {
                     <span className="shrink-0 font-mono text-xs text-slate-500 dark:text-slate-400">{job.period}</span>
                   </div>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                    <span className="font-medium text-cyan-700 dark:text-cyan-300">{job.company}</span>
+                    <span className="font-medium text-teal-700 dark:text-teal-300">{job.company}</span>
                     {job.via && <>, {job.via}</>} · {job.location}
                   </p>
                   {job.summary && <p className="mt-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{job.summary}</p>}

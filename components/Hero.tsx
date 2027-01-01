@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { ArrowDown, Github, Linkedin, Mail, Sparkles } from 'lucide-react'
 import { resumeData } from '@/lib/resume-data'
@@ -24,7 +25,7 @@ export default function Hero({ onOpenChat }: { onOpenChat: () => void }) {
       <div className="pointer-events-none absolute inset-0 dot-grid" aria-hidden />
       <div
         className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full opacity-60 dark:opacity-100"
-        style={{ background: 'radial-gradient(ellipse, rgba(34,211,238,0.14) 0%, rgba(139,92,246,0.08) 45%, transparent 70%)', filter: 'blur(40px)' }}
+        style={{ background: 'radial-gradient(ellipse, rgba(45,212,191,0.12) 0%, rgba(56,189,248,0.06) 45%, transparent 70%)', filter: 'blur(40px)' }}
         aria-hidden
       />
 
@@ -34,17 +35,30 @@ export default function Hero({ onOpenChat }: { onOpenChat: () => void }) {
         animate="visible"
         variants={{ visible: { transition: { staggerChildren: 0.08 } } }}
       >
-        <motion.p variants={item} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 px-3 py-1 text-xs font-medium text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
-          {resumeData.currentRole}
+        <motion.div variants={item} className="flex items-center gap-4 sm:gap-5">
+          <Image
+            src="/chibuzor.jpg"
+            alt="Chibuzor Ojukwu"
+            width={88}
+            height={88}
+            priority
+            className="h-16 w-16 rounded-full object-cover ring-2 ring-white shadow-md sm:h-[88px] sm:w-[88px] dark:ring-white/15"
+          />
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">Chibuzor Ojukwu</h1>
+            <p className="mt-1 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
+              {resumeData.currentRole}
+            </p>
+          </div>
+        </motion.div>
+
+        <motion.p variants={item} className="mt-8 max-w-3xl text-2xl font-semibold leading-snug tracking-tight text-slate-900 sm:text-[2rem] dark:text-white">
+          {resumeData.headline}
         </motion.p>
 
-        <motion.h1 variants={item} className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl dark:text-white">
-          Chibuzor Ojukwu
-        </motion.h1>
-
-        <motion.p variants={item} className="mt-5 max-w-3xl text-xl leading-snug text-slate-800 sm:text-2xl dark:text-slate-200">
-          {resumeData.headline}
+        <motion.p variants={item} className="mt-4 max-w-3xl text-lg text-teal-800 sm:text-xl dark:text-teal-300">
+          {resumeData.approach}
         </motion.p>
 
         <motion.p variants={item} className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400">
@@ -55,17 +69,17 @@ export default function Hero({ onOpenChat }: { onOpenChat: () => void }) {
           <a
             href="#work"
             className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-700
-                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500
+                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500
                        dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
           >
-            See selected work <ArrowDown className="h-4 w-4" aria-hidden />
+            See the work <ArrowDown className="h-4 w-4" aria-hidden />
           </a>
           <button
             type="button"
             onClick={onOpenChat}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:border-cyan-600 hover:text-cyan-700
-                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500
-                       dark:border-white/20 dark:text-slate-100 dark:hover:border-cyan-400 dark:hover:text-cyan-300"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:border-teal-600 hover:text-teal-700
+                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500
+                       dark:border-white/20 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:text-teal-300"
           >
             <Sparkles className="h-4 w-4" aria-hidden /> Ask my AI assistant
           </button>
@@ -88,7 +102,7 @@ export default function Hero({ onOpenChat }: { onOpenChat: () => void }) {
         {/* Proof points, all from the CV */}
         <motion.dl variants={item} className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 lg:grid-cols-4 dark:border-white/10 dark:bg-white/10">
           {resumeData.stats.map(stat => (
-            <div key={stat.label} className="bg-white p-4 sm:p-5 dark:bg-[#0b0f1a]">
+            <div key={stat.label} className="bg-white p-4 sm:p-5 dark:bg-[#0f131b]">
               <dt className="sr-only">{stat.label}</dt>
               <dd>
                 <span className="block text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">{stat.value}</span>
