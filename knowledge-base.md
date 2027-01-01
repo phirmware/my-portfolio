@@ -25,9 +25,13 @@ Role: Senior Backend Engineer, Avios Currency & Exchange. He is placed full-time
 
 Scope: the event-driven systems behind Avios exchange. That means linking accounts and moving Avios between the seven airline programmes that use Avios (British Airways, Iberia, Aer Lingus, Vueling, Qatar Airways, Finnair and Loganair), plus conversions with Nectar and BPme Rewards. Avios has more than 70 million members. Event volume runs from a few thousand to hundreds of thousands an hour at peak, triggered by both member actions and automations, across inbound partner APIs, internal services and the webhooks the team publishes to partners.
 
-### KYC name matching
+### KYC name matching (live)
 
-Genuine members were failing KYC name checks because their account had no middle name, and the fix kept being to lower the match threshold. Lowering it risks letting the wrong people through. Chibuzor treated it as a measurement problem instead. He hand-labelled around 3,000 recent verifications and built a confusion-matrix dashboard showing true and false matches at any threshold. He used it to test a token-by-token Jaro-Winkler match with a penalty for missing names. Wrongly rejected members fell from around 400 to around 70 over the 10 days, with no extra false matches and a higher threshold than before. The dashboard refreshes from live logs and is now how the team tests matching changes. The new match is going out in shadow mode first.
+Before some Avios transfers, a KYC check compares the name on a member's ID document with the name on their account. It used a full-name Jaro-Winkler match, so genuine members whose document had a middle name and whose account didn't were being rejected. Product and the business kept asking engineering to lower the match threshold, and it had been lowered around three times. Each cut lets more wrong people through, which matters when members' Avios are at stake.
+
+Chibuzor treated it as a measurement problem instead of a tuning problem. He raised a ticket and wrote the proposal, pulled around 3,000 names the service had checked over 10 days, and labelled them by hand; the team and product verified the labels. He built a confusion-matrix dashboard that shows true and false matches at any threshold, where anyone can move the threshold or plug in a new algorithm and compare. His algorithm is still Jaro-Winkler but matches token by token, with a 5% penalty for each missing name, at a 90% threshold. He demoed it to product and engineering; people tested their own ideas live in the tool, and both teams signed off.
+
+Result: on the same ~3,000 names, wrongly rejected members fell from around 400 to around 70 (about 82% fewer), with no extra false matches and at a higher threshold than before. The new algorithm is now live in production and is the default; the old algorithm runs in shadow mode alongside it so the two can still be compared on real traffic. The dashboard refreshes from live verification logs and is now how the team tests any matching change.
 
 ### From dual writes to change data capture (CDC)
 
@@ -43,7 +47,7 @@ He moved legacy services onto a plug-in partner architecture, so onboarding a ne
 
 ### LLM incident-triage agent with evals
 
-He was the only on-call engineer for a stretch. On his own initiative he built an LLM agent for incident triage, with evals that check its answers. Investigating an incident went from around 15 minutes to under 5. He is now extending it to handle common incidents on its own and flag unusual ones for an engineer. He has also built RAG pipelines used by engineering and finance.
+Working out what an incident was meant pulling data from databases and APIs by hand. He built an LLM agent for incident triage that gives on-call engineers natural-language access to that data, grounded with RAG, with evals that check its answers. Investigating an incident went from around 15 minutes to under 5. He is now extending it to handle common incidents on its own and flag unusual ones for an engineer. He has also built RAG pipelines used by engineering and finance.
 
 ### Partner webhook platform
 
@@ -90,11 +94,15 @@ Co-founded with a friend; Chibuzor was the engineering lead, outside his day job
 
 ## How he works
 
+His own summary: "I find the problems worth fixing, write up the design and bring the team with me."
+
+- Fix the class of problem, not the instance: a forgotten publish call led to the move from dual writes to change data capture; duplicate events led to an idempotency standard for new services.
+- Measure before deciding: he built a labelled dataset and dashboard before changing KYC matching, and his LLM agent ships with evals.
+- Make change safe to ship and reverse: feature flags with one decision point per record, percentage rollouts, shadow mode, failed events saved for redrive, and alerting.
+- Bring people with him: he writes the design doc before building, agrees requirements with the teams who depend on the change, demos early, runs discovery with partners' engineering, product and business teams, and mentors engineers joining the team.
 - System design: he gets requirements defined rather than assumed, asks about edge cases early, and usually proposes about three options with different trade-offs so the team can choose.
 - Good engineering culture to him: everyone has a voice, opinions are discussed openly, the team follows good engineering practice and is willing to improve what exists.
-- He writes design documents before building and walks the team through them.
-- He cares about reliability work that is easy to skip: idempotency, ordering, retries, alerting and knowing something is wrong before a partner tells you.
-- He got into LLM engineering through curiosity about how agentic tools such as Claude Code work, and dug into how they are built. His view: an agent is only useful if you can measure whether its answers are right, so he builds evals alongside agents.
+- He got into LLM engineering through curiosity about how agentic tools such as Claude Code work. His view: an agent is only useful if you can measure whether its answers are right, so he builds evals alongside agents.
 
 ## Skills
 
