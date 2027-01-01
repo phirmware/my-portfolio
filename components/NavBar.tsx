@@ -1,153 +1,112 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { Menu, Sparkles, X } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 
 const NAV_LINKS = [
-  { href: '#about', label: 'About' },
-  { href: '#projects', label: 'Projects' },
-  { href: '#contact', label: 'Contact' },
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
 ]
 
-export default function NavBar({ onOpenChat }: { onOpenChat: () => void }) {
+export default function NavBar({ onOpenChat, activeSection }: { onOpenChat: () => void; activeSection: string }) {
   const [isOpen, setIsOpen] = useState(false)
-  const { scrollY } = useScroll()
-  const borderOpacity = useTransform(scrollY, [0, 80], [0, 1])
+  const [scrolled, setScrolled] = useState(false)
 
-  // Close mobile menu on scroll
   useEffect(() => {
-    const unsub = scrollY.on('change', v => { if (v > 10) setIsOpen(false) })
-    return unsub
-  }, [scrollY])
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8)
+      if (window.scrollY > 40) setIsOpen(false)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Experience cards report their own ids (exp-*); treat them as "experience"
+  const current = activeSection.startsWith('exp-') ? 'experience' : activeSection
 
   return (
-    <motion.header
-      className="fixed top-0 left-0 right-0 z-50 transition-colors duration-300"
-      style={{
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        background: 'rgba(8, 11, 20, 0.7)',
-      }}
+    <header
+      className={`fixed inset-x-0 top-0 z-40 backdrop-blur-md transition-colors duration-300 ${
+        scrolled || isOpen
+          ? 'border-b border-slate-200 bg-slate-50/85 dark:border-white/10 dark:bg-[#080b14]/85'
+          : 'border-b border-transparent bg-transparent'
+      }`}
     >
-      {/* bottom border that fades in on scroll */}
-      <motion.div
-        className="absolute bottom-0 left-0 right-0 h-px bg-white/10"
-        style={{ opacity: borderOpacity }}
-      />
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900">
+        Skip to content
+      </a>
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8">
+        <a href="#hero" className="flex items-center gap-2.5 font-semibold text-slate-900 dark:text-white" aria-label="Chibuzor Ojukwu, back to top">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-violet-600 text-xs font-bold text-white">CO</span>
+          <span className="hidden text-sm sm:inline">Chibuzor Ojukwu</span>
+        </a>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <motion.a
-            href="#"
-            className="font-mono text-sm font-semibold gradient-text"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          {NAV_LINKS.map(link => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              aria-current={current === link.id ? 'true' : undefined}
+              className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                current === link.id
+                  ? 'bg-slate-200/70 text-slate-900 dark:bg-white/10 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenChat}
+            className="hidden items-center gap-1.5 rounded-full border border-slate-300 px-3.5 py-1.5 text-sm font-medium text-slate-700 transition-colors
+                       hover:border-cyan-600 hover:text-cyan-700 sm:inline-flex dark:border-white/15 dark:text-slate-200 dark:hover:border-cyan-400 dark:hover:text-cyan-300"
           >
-            chibu.dev
-          </motion.a>
-
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-6">
-            {NAV_LINKS.map(link => (
-              <motion.a
-                key={link.href}
-                href={link.href}
-                className="text-sm text-slate-400 hover:text-white dark:hover:text-white
-                           transition-colors duration-200 relative group"
-                whileHover={{ y: -1 }}
-              >
-                {link.label}
-                <span className="absolute -bottom-1 left-0 right-0 h-px bg-gradient-to-r
-                                 from-cyan-400 to-violet-400 scale-x-0 group-hover:scale-x-100
-                                 transition-transform duration-200 origin-left" />
-              </motion.a>
-            ))}
-            <ThemeToggle />
-            <motion.button
-              onClick={onOpenChat}
-              className="px-4 py-1.5 text-sm rounded-full border border-violet-400/40
-                         text-violet-300 dark:text-violet-300 hover:bg-violet-400/10 transition-all duration-200"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              ✨ Ask AI
-            </motion.button>
-            <motion.a
-              href="mailto:chibuzorojukwu@gmail.com"
-              className="px-4 py-1.5 text-sm rounded-full border border-cyan-400/40
-                         text-cyan-400 hover:bg-cyan-400/10 transition-all duration-200"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              Hire Me
-            </motion.a>
-          </nav>
-
-          {/* Mobile: theme + hamburger */}
-          <div className="flex items-center gap-2 md:hidden">
-            <ThemeToggle />
-            <button
-              onClick={() => setIsOpen(o => !o)}
-              className="p-2 text-slate-400 hover:text-white transition-colors"
-              aria-label="Toggle menu"
-            >
-              <div className="w-5 flex flex-col gap-1.5">
-                <motion.span
-                  className="block h-px bg-current"
-                  animate={isOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
-                  transition={{ duration: 0.2 }}
-                />
-                <motion.span
-                  className="block h-px bg-current"
-                  animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
-                  transition={{ duration: 0.2 }}
-                />
-                <motion.span
-                  className="block h-px bg-current"
-                  animate={isOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
-                  transition={{ duration: 0.2 }}
-                />
-              </div>
-            </button>
-          </div>
+            <Sparkles className="h-3.5 w-3.5" aria-hidden /> Ask AI
+          </button>
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsOpen(o => !o)}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-700 md:hidden dark:text-slate-200"
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
+          >
+            {isOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      <motion.div
-        initial={false}
-        animate={isOpen ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }}
-        transition={{ duration: 0.25 }}
-        className="md:hidden overflow-hidden border-t border-white/5"
-        style={{ background: 'rgba(8, 11, 20, 0.95)' }}
-      >
-        <nav className="flex flex-col px-4 py-4 gap-4">
+      {isOpen && (
+        <nav id="mobile-menu" className="border-t border-slate-200 px-5 pb-5 pt-2 md:hidden dark:border-white/10" aria-label="Mobile">
           {NAV_LINKS.map(link => (
             <a
-              key={link.href}
-              href={link.href}
+              key={link.id}
+              href={`#${link.id}`}
               onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-white transition-colors py-1 border-b border-white/5"
+              className="block border-b border-slate-200/70 py-3 text-base text-slate-700 dark:border-white/5 dark:text-slate-200"
             >
               {link.label}
             </a>
           ))}
           <button
+            type="button"
             onClick={() => { setIsOpen(false); onOpenChat() }}
-            className="text-violet-400 font-medium text-left py-1"
+            className="mt-4 inline-flex items-center gap-2 text-base font-medium text-cyan-700 dark:text-cyan-300"
           >
-            ✨ Ask AI
+            <Sparkles className="h-4 w-4" aria-hidden /> Ask my AI assistant
           </button>
-          <a
-            href="mailto:chibuzorojukwu@gmail.com"
-            className="text-cyan-400 font-medium mt-2"
-          >
-            Hire Me →
-          </a>
         </nav>
-      </motion.div>
-    </motion.header>
+      )}
+    </header>
   )
 }
