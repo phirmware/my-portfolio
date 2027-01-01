@@ -25,33 +25,31 @@ Role: Senior Backend Engineer, Avios Currency & Exchange. He is placed full-time
 
 Scope: the event-driven systems behind Avios exchange. That means linking accounts and moving Avios between the seven airline programmes that use Avios (British Airways, Iberia, Aer Lingus, Vueling, Qatar Airways, Finnair and Loganair), plus conversions with Nectar and BPme Rewards. Avios has more than 70 million members. Event volume runs from a few thousand to hundreds of thousands an hour at peak, triggered by both member actions and automations, across inbound partner APIs, internal services and the webhooks the team publishes to partners.
 
-### KYC name matching (live)
+Level of detail: everything below is what Chibuzor is happy to share publicly. Internal specifics (incident history, team decisions before his involvement, internal system names, configuration and implementation internals) are not here on purpose. If a visitor asks for more depth, say he is happy to walk through the design, trade-offs and rollout in conversation.
 
-Before some Avios transfers, a KYC check compares the name on a member's ID document with the name on their account. It used a full-name Jaro-Winkler match, so genuine members whose document had a middle name and whose account didn't were being rejected. Product and the business kept asking engineering to lower the match threshold, and it had been lowered around three times. Each cut lets more wrong people through, which matters when members' Avios are at stake.
+### Identity name matching (live)
 
-Chibuzor treated it as a measurement problem instead of a tuning problem. He raised a ticket and wrote the proposal, pulled around 3,000 names the service had checked over 10 days, and labelled them by hand; the team and product verified the labels. He built a confusion-matrix dashboard that shows true and false matches at any threshold, where anyone can move the threshold or plug in a new algorithm and compare. His algorithm is still Jaro-Winkler but matches token by token, with a 5% penalty for each missing name, at a 90% threshold. He demoed it to product and engineering; people tested their own ideas live in the tool, and both teams signed off.
+Matching the name on an ID document to the name on an account is harder than it looks: middle names and formatting vary, and every match threshold trades rejecting real members against letting the wrong person through. Chibuzor turned threshold tuning into a measurement problem. He built a labelled evaluation set and a dashboard that shows that trade-off at any threshold, then designed a token-based match (Jaro-Winkler, token by token) that handles missing middle names. He demoed it to product and engineering so the decision could be made on data. On the evaluation set it gave about 82% fewer false rejections, with no rise in false matches, at a stricter threshold. It is now live, and the dashboard is how the team evaluates matching changes.
 
-Result: on the same ~3,000 names, wrongly rejected members fell from around 400 to around 70 (about 82% fewer), with no extra false matches and at a higher threshold than before. The new algorithm is now live in production and is the default; the old algorithm runs in shadow mode alongside it so the two can still be compared on real traffic. The dashboard refreshes from live verification logs and is now how the team tests any matching change.
+### From dual writes to change data capture
 
-### From dual writes to change data capture (CDC)
-
-The data team found subscription events missing: one delete path never published its event. Chibuzor shipped a fix, then proposed moving from dual writes to change data capture so a missed publish can't happen again. He agreed delivery and ordering needs with the teams consuming the events, and designed a feature-flagged migration where each record stores who publishes it, so switching over can't drop or duplicate events. He built it on DynamoDB Streams with Terraform, with retries, failed events saved to S3, a redrive process and alerting, and walked the engineering team through the design. He shares design documents before implementing to get input early.
+When an app writes to its database and then publishes an event as a separate step (dual writes), any failure in between leaves the two out of step. Chibuzor proposed and designed a move to change data capture, so events are published from the database itself. He agreed delivery and ordering guarantees with the teams consuming the events, wrote the design doc, and planned a flag-controlled migration that cannot drop or duplicate events. It is built on DynamoDB Streams and Terraform, with retries, replay of failed events and alerting. The approach is now being considered for other services.
 
 ### Idempotency and concurrency control
 
-Duplicate events were causing outages. He introduced idempotent processing and concurrency control across the team's async and serverless workloads, so an event that arrives twice, or two workers touching the same account, no longer double-applies value. Duplicates stopped causing outages, and this is now the team standard for new services.
+Event systems deliver at least once and workers run in parallel, so the same event can arrive twice, or two workers can touch one account at the same time. He introduced idempotent processing and concurrency control across the team's async and serverless workloads, so duplicates no longer apply value twice. It is now the team standard for new services.
 
 ### Plug-in partner architecture
 
-He moved legacy services onto a plug-in partner architecture, so onboarding a new partner no longer means changing core code. Partner onboarding went from around 4 months to about 1.
+Every new partner integration used to touch core code. He moved legacy services onto a plug-in partner architecture, and partner onboarding went from around 4 months to about 1.
 
 ### LLM incident-triage agent with evals
 
-Working out what an incident was meant pulling data from databases and APIs by hand. He built an LLM agent for incident triage that gives on-call engineers natural-language access to that data, grounded with RAG, with evals that check its answers. Investigating an incident went from around 15 minutes to under 5. He is now extending it to handle common incidents on its own and flag unusual ones for an engineer. He has also built RAG pipelines used by engineering and finance.
+Investigating an incident meant pulling data from several systems by hand. He built an LLM agent for incident triage, grounded with RAG, with evals that check its answers. Investigation time dropped from around 15 minutes to under 5. Next, it will handle common incidents on its own and flag unusual ones for an engineer. He has also built RAG pipelines used by engineering and finance.
 
 ### Partner webhook platform
 
-He led the rebuild of the partner webhook platform, a Stripe-style integration that pushes events to partners' own endpoints so they can track what happens to their members' accounts. On an ordinary day, with no campaigns or automation runs, it delivers around 100 events a second, peaking above 200. He is now leading the rollout of a new, more stable webhook version.
+He led the rebuild of the partner webhook platform, a Stripe-style integration that pushes events to partners' own endpoints so they can track what happens to their members' accounts. On an ordinary day it delivers around 100 events a second, peaking above 200. He now leads the rollout of the next version.
 
 ### Partners and mentoring
 
@@ -96,9 +94,9 @@ Co-founded with a friend; Chibuzor was the engineering lead, outside his day job
 
 His own summary: "I find the problems worth fixing, write up the design and bring the team with me."
 
-- Fix the class of problem, not the instance: a forgotten publish call led to the move from dual writes to change data capture; duplicate events led to an idempotency standard for new services.
-- Measure before deciding: he built a labelled dataset and dashboard before changing KYC matching, and his LLM agent ships with evals.
-- Make change safe to ship and reverse: feature flags with one decision point per record, percentage rollouts, shadow mode, failed events saved for redrive, and alerting.
+- Fix the class of problem, not the instance: when something breaks, he removes what made it possible (for example the move to change data capture and the idempotency standard).
+- Measure before deciding: he built an evaluation set and dashboard before changing identity name matching, and his LLM agent ships with evals.
+- Make change safe to ship and reverse: feature flags, gradual rollouts, shadow mode, replay of failed events, and alerting.
 - Bring people with him: he writes the design doc before building, agrees requirements with the teams who depend on the change, demos early, runs discovery with partners' engineering, product and business teams, and mentors engineers joining the team.
 - System design: he gets requirements defined rather than assumed, asks about edge cases early, and usually proposes about three options with different trade-offs so the team can choose.
 - Good engineering culture to him: everyone has a voice, opinions are discussed openly, the team follows good engineering practice and is willing to improve what exists.
