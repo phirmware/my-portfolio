@@ -1,203 +1,348 @@
 /**
- * Structured resume data extracted from resume.html.
- * This is the single source of truth for both the UI and the RAG knowledge base.
+ * Structured profile data for the site.
+ * Single source of truth for the UI. The chatbot reads knowledge-base.md,
+ * so keep the two in step when facts change.
  */
+export interface CaseStudyT {
+  id: string
+  featured: boolean
+  tag: string
+  headline: string
+  title: string
+  summary: string
+  metric: { value: string; label: string } | null
+  status: string
+  signals: string[]
+  sections: { label: string; text: string }[]
+  stack: string[]
+  question: string
+}
+
 export const resumeData = {
   name: 'Chibuzor Ojukwu',
-  nickname: 'Chibu',
   title: 'Senior Backend Engineer',
-  tagline: 'Building the backbone of the internet, one microservice at a time.',
+  currentRole: 'Senior Backend Engineer at IAG Loyalty (Avios)',
+  headline: 'I build event-driven systems where every event carries real value and has to take effect exactly once.',
+  intro:
+    "For the last four years I've worked on the systems that move Avios between IAG Loyalty and its partners, where the hard part is what happens when things go wrong: duplicate and out-of-order events, concurrent updates, and keeping the database and what partners see in agreement. Lately that includes LLM tooling for incident triage, with evals to check it's right.",
   contact: {
-    email: 'chibuzorojukwu@gmail.com',
-    phone: '+44-775-479-0721',
-    location: 'Leicester, United Kingdom',
-    linkedin: 'https://linkedin.com/in/phirmware',
+    email: 'chibuzor.ojukwu@gmail.com',
+    location: 'UK',
+    linkedin: 'https://www.linkedin.com/in/phirmware',
     github: 'https://github.com/phirmware',
     linkedinHandle: 'phirmware',
     githubHandle: 'phirmware',
   },
-  summary:
-    'Senior Backend Engineer with 7+ years of experience architecting and scaling distributed, cloud-native systems on AWS and GCP. Expert in Node.js, TypeScript, and Golang with a strong track record building event-driven microservices, high-throughput data pipelines, and reliable infrastructure serving millions of users. Recently focused on LLM engineering, agentic systems, and retrieval-augmented generation (RAG), building production-ready AI applications with robust evaluation, observability, and vector search capabilities.',
+
+  // Approved public line (LinkedIn, 5 Dec 2026)
+  approach: 'I find the problems worth fixing, write up the design and bring the team with me.',
+
+  // Every number here comes from the CV or the confirmed wins log. Keep "around" where it says so.
   stats: [
-    { label: 'Years Experience', value: '9+' },
-    { label: 'Years Backend Systems', value: '7' },
-    { label: 'Years on the Cloud', value: '3' },
-    { label: 'Year AI & LLMs', value: '1+' },
+    { value: '70M+', label: 'Avios members using the currency my systems move' },
+    { value: '82% fewer', label: 'genuine members wrongly rejected by ID name checks' },
+    { value: '~4 → ~1 mo', label: 'to onboard a new partner' },
+    { value: '~15 → <5 min', label: 'to investigate an incident, with an LLM triage agent' },
   ],
-  skills: {
-    'Languages & Frameworks': ['Node.js', 'TypeScript', 'Golang', 'JavaScript (ES6+)'],
-    'Cloud & Infrastructure': [
-      'AWS Lambda', 'ECS/Fargate', 'S3', 'CloudWatch', 'Step Functions',
-      'API Gateway', 'DynamoDB', 'RDS', 'GCP Cloud Functions', 'App Engine',
-      'Firestore', 'Cloud Run',
-    ],
-    'AI & LLM Systems': [
-      'LLM Engineering', 'Agentic Workflows', 'RAG Pipelines',
-      'Prompt Engineering', 'Model Evals', 'Vector Databases',
-      'Embeddings', 'Tool Calling',
-    ],
-    'DevOps & IaC': ['Terraform', 'Serverless Framework', 'Docker', 'Kubernetes', 'Helm', 'AWS CDK'],
-    'Databases & Caching': ['PostgreSQL', 'MySQL', 'Redis', 'DynamoDB', 'Firestore', 'MongoDB'],
-    'Messaging & Queues': ['AWS SNS/SQS', 'RabbitMQ', 'Kafka', 'EventBridge'],
-    'Monitoring & Observability': ['Datadog', 'CloudWatch', 'Prometheus', 'Grafana'],
-    'CI/CD & Tools': ['GitHub Actions', 'GitLab CI', 'Bitbucket Pipelines', 'Travis CI'],
-    'Architecture': ['Microservices', 'Event-Driven', 'Domain-Driven Design', 'RESTful APIs', 'GraphQL', 'Serverless', 'TDD/BDD'],
-  },
+
+  principles: [
+    {
+      title: 'Fix the class of problem, not the instance',
+      text: 'When something breaks, I look for what made it possible and remove that, so the next version of the bug cannot happen either.',
+      evidence: [
+        { label: 'Change data capture', href: '#case-cdc' },
+        { label: 'Idempotency standard', href: '#case-idempotency' },
+      ],
+    },
+    {
+      title: 'Measure before deciding',
+      text: 'Before changing something people disagree about, I build a way to measure it, so the decision is made on data. The same goes for AI: an agent ships with evals.',
+      evidence: [
+        { label: 'Identity name matching', href: '#case-kyc' },
+        { label: 'Triage agent with evals', href: '#case-triage' },
+      ],
+    },
+    {
+      title: 'Make change safe to ship and reverse',
+      text: 'Feature flags, gradual rollouts, shadow mode, and a way to replay anything that fails. Big changes should be boring to release.',
+      evidence: [
+        { label: 'CDC migration', href: '#case-cdc' },
+        { label: 'Matching rollout', href: '#case-kyc' },
+      ],
+    },
+    {
+      title: 'Bring people with me',
+      text: 'I write the design doc before I build, agree requirements with the teams who depend on the change, and demo early. I also work directly with partner teams and mentor engineers joining the team.',
+      evidence: [
+        { label: 'Matching demo', href: '#case-kyc' },
+        { label: 'Partner work', href: '#exp-iag' },
+      ],
+    },
+  ],
+
+  // Public level of detail: the problem as a hard problem in the field, my decision, the outcome.
+  // Internal specifics (incidents, team history, implementation internals) are for interviews.
+  caseStudies: [
+    {
+      id: 'kyc',
+      featured: true,
+      tag: 'Data-driven decisions',
+      headline: '82% fewer genuine members wrongly rejected by identity checks',
+      title: 'Identity name matching',
+      summary:
+        'Matching the name on an ID document to the name on an account is harder than it looks. I turned threshold tuning into a measurement problem, then designed a better match.',
+      metric: { value: '82% fewer', label: 'false rejections, with no rise in false matches' },
+      status: 'Live',
+      signals: [],
+      sections: [
+        {
+          label: 'Challenge',
+          text: 'Middle names and formatting vary between documents and accounts, and every match threshold trades rejecting real members against letting the wrong person through.',
+        },
+        {
+          label: 'What I did',
+          text: 'Built a labelled evaluation set and a dashboard that shows that trade-off at any threshold, then designed a token-based match that handles missing middle names. I demoed it to product and engineering so the decision could be made on data.',
+        },
+        {
+          label: 'Outcome',
+          text: 'About 82% fewer false rejections on the evaluation set, with no rise in false matches, at a stricter threshold. It is now live, and the dashboard is how the team evaluates matching changes.',
+        },
+      ],
+      stack: ['TypeScript', 'Jaro-Winkler', 'Evaluation'],
+      question: 'How did he improve identity name matching?',
+    },
+    {
+      id: 'cdc',
+      featured: false,
+      tag: 'Architecture',
+      headline: 'Removed a whole class of missed-event bugs',
+      title: 'Dual writes to change data capture',
+      summary: 'Publishing events from the database itself, so the database and the event stream cannot drift apart.',
+      metric: null,
+      status: 'Built',
+      signals: [],
+      sections: [
+        {
+          label: 'Challenge',
+          text: 'When an app writes to its database and then publishes an event as a separate step, any failure in between leaves the two out of step.',
+        },
+        {
+          label: 'What I did',
+          text: 'Proposed and designed a move to change data capture. I agreed delivery and ordering guarantees with the teams consuming the events, wrote the design doc, and planned a flag-controlled migration that cannot drop or duplicate events.',
+        },
+        {
+          label: 'Outcome',
+          text: 'Built on DynamoDB Streams with retries, replay and alerting. The approach is now being considered for other services.',
+        },
+      ],
+      stack: ['DynamoDB Streams', 'Terraform', 'Feature flags'],
+      question: 'Why did he move from dual writes to change data capture?',
+    },
+    {
+      id: 'idempotency',
+      featured: false,
+      tag: 'Reliability',
+      headline: 'Made exactly-once effects the default',
+      title: 'Idempotency and concurrency control',
+      summary: 'When events carry real value, processing one twice is not an option.',
+      metric: null,
+      status: 'Team standard',
+      signals: [],
+      sections: [
+        {
+          label: 'Challenge',
+          text: 'Event systems deliver at least once and workers run in parallel, so the same event can arrive twice, or two workers can touch one account at the same time.',
+        },
+        {
+          label: 'What I did',
+          text: 'Introduced idempotent processing and concurrency control across our async and serverless workloads.',
+        },
+        { label: 'Outcome', text: 'Duplicates no longer apply value twice, and this is now the team standard for new services.' },
+      ],
+      stack: ['Node.js', 'Redis', 'AWS serverless'],
+      question: 'How does he handle duplicate events and concurrency?',
+    },
+    {
+      id: 'partners',
+      featured: false,
+      tag: 'Platform',
+      headline: 'Partner onboarding from ~4 months to ~1',
+      title: 'Plug-in partner architecture',
+      summary: 'New partners plug in at the edge instead of changing the core.',
+      metric: { value: '~4 → ~1 mo', label: 'to onboard a partner' },
+      status: 'Live',
+      signals: [],
+      sections: [
+        { label: 'Challenge', text: 'Every new partner integration touched core code.' },
+        { label: 'What I did', text: 'Moved legacy services onto a plug-in partner architecture.' },
+        { label: 'Outcome', text: 'Partner onboarding went from around 4 months to about 1.' },
+      ],
+      stack: ['TypeScript', 'AWS ECS'],
+      question: 'How did partner onboarding go from 4 months to 1?',
+    },
+    {
+      id: 'triage',
+      featured: false,
+      tag: 'AI in production',
+      headline: 'Incident investigation from ~15 minutes to under 5',
+      title: 'LLM incident-triage agent with evals',
+      summary: 'An agent that gathers what an on-call engineer needs, with evals that check its answers.',
+      metric: { value: '~15 → <5 min', label: 'per incident investigation' },
+      status: 'In use',
+      signals: [],
+      sections: [
+        { label: 'Challenge', text: 'Investigating an incident meant pulling data from several systems by hand.' },
+        {
+          label: 'What I did',
+          text: 'Built an LLM agent for incident triage, grounded with RAG, with evals that check its answers. I have also built RAG pipelines used by engineering and finance.',
+        },
+        {
+          label: 'Outcome',
+          text: 'Investigation time dropped from around 15 minutes to under 5. Next, it will handle common incidents on its own and flag unusual ones.',
+        },
+      ],
+      stack: ['LLM agents', 'RAG', 'Evals'],
+      question: 'Tell me about his LLM incident-triage agent',
+    },
+    {
+      id: 'webhooks',
+      featured: false,
+      tag: 'Technical lead',
+      headline: 'Led the rebuild of the partner webhook platform',
+      title: 'Partner webhook platform',
+      summary: "A Stripe-style integration that pushes events to partners' own endpoints, so they can track their members' accounts.",
+      metric: { value: '~100/s', label: 'events on an ordinary day, peaks above 200' },
+      status: 'Next version rolling out',
+      signals: [],
+      sections: [
+        { label: 'What I did', text: 'Led the rebuild, and now lead the rollout of the next version.' },
+      ],
+      stack: ['Webhooks', 'Node.js', 'AWS'],
+      question: 'What is the partner webhook platform he rebuilt?',
+    },
+  ] as CaseStudyT[],
+
   experience: [
     {
-      id: 'mindera',
-      title: 'Senior Backend & DevOps Engineer',
-      company: 'Mindera',
-      location: 'United Kingdom (Remote)',
-      period: 'Jul 2022 – Present',
-      color: '#22d3ee',
-      aiQuestions: [
-        'What integrations does he work with at IAGL (Avios)',
-        'Tell me about the microservices modernization at IAGL (Avios) client for Mindera',
-        'What LLM/RAG tools did he build internally?',
-      ],
+      id: 'iag',
+      title: 'Senior Backend Engineer, Avios Currency & Exchange',
+      company: 'IAG Loyalty',
+      via: 'placed full-time through Mindera',
+      location: 'Remote, UK',
+      period: 'Jul 2022 to present',
+      summary:
+        'Event-driven systems behind Avios exchange: linking accounts and moving Avios between the seven airline programmes that use it (British Airways, Iberia, Aer Lingus, Vueling, Qatar Airways, Finnair and Loganair), plus conversions with Nectar and BPme Rewards. Event volume runs from a few thousand to hundreds of thousands an hour at peak.',
       highlights: [
-        'Architected and led modernization of 5 monolithic services into event-driven TypeScript microservices using AWS Lambda and ECS, reducing deployment lead time from 4 hours to 45 minutes (70% improvement) and enabling zero-downtime partner onboarding',
-        'Designed and implemented SNS/SQS-based event pipelines processing 50K+ events/sec with <100ms p99 latency, eliminating 90% data duplication across services and increasing async throughput by 50% while reducing infrastructure costs by $15K/month',
-        'Built and deployed LLM-powered internal tools using RAG pipelines and vector databases, enabling semantic search and automated knowledge retrieval across internal documentation',
-        'Established company-wide observability standards with Datadog APM, reducing incident detection by 80% and Mean Time to Resolution from 45 minutes to 18 minutes',
-        'Led infrastructure-as-code initiative migrating 100+ manual AWS resources to Terraform and Serverless Framework, achieving 100% environment reproducibility and zero configuration drift',
-        'Designed disaster recovery strategy maintaining 99.99% uptime for critical financial services handling $5M+ transactions/month',
-        'Optimized database queries and implemented Redis caching layer, reducing API response times from 800ms to 320ms (60% improvement)',
+        'Led identity name matching, the move from dual writes to change data capture, the idempotency standard, the plug-in partner architecture, the LLM triage agent and the webhook platform rebuild (see Selected work).',
+        'Run discovery calls and demos with partners\' engineering, product and business teams before we build, to agree data flows and failure cases. Delivered two-way Avios exchange with Qatar Airways Privilege Club, plus the BP and Nectar integrations.',
+        'Mentor engineers joining the team: walking them through how the systems work, code reviews and pair programming.',
       ],
-      techStack: 'Node.js, TypeScript, AWS (Lambda, ECS, S3, SNS/SQS, CloudWatch, Step Functions, API Gateway), Terraform, Docker, Datadog, Serverless Framework, PostgreSQL, Redis',
+      stack: ['Node.js', 'TypeScript', 'AWS (ECS, EC2, serverless)', 'Redis', 'Datadog APM'],
     },
     {
       id: 'outlier',
       title: 'Senior Backend Engineer',
-      company: 'Outlier',
-      location: 'United States (Remote)',
-      period: 'Sep 2021 – Jul 2022',
-      color: '#a78bfa',
-      aiQuestions: [
-        'How did he triple system throughput at Outlier?',
-        'Tell me about the Golang data pipeline work',
-        'What was the real-time scheduling platform?',
-      ],
+      company: 'Outlier.org',
+      via: 'contract',
+      location: 'Remote (US company)',
+      period: 'Sep 2020 to Jul 2022',
+      summary: '',
       highlights: [
-        'Owned end-to-end backend architecture for real-time scheduling platform serving 100K+ users, handling 5,000+ events/second with sub-second synchronization using Node.js and Golang microservices',
-        'Engineered idempotent data pipelines in Golang processing 10M+ records daily with exactly-once semantics, reducing data operation latency by 40%',
-        'Led migration from synchronous REST to event-driven pub/sub model using GCP Pub/Sub, tripling system throughput from 1.5K to 5K events/sec',
-        'Built comprehensive internal monitoring and testing suite using Puppeteer and Jest, reducing production debugging time by 50%',
-        'Designed RESTful APIs and GraphQL endpoints serving as reference implementation adopted across 6 backend teams',
-        'Implemented reliability SLAs (99.9% uptime, <500ms p95 latency) with automated alerting via PagerDuty integration',
-        'Optimized Golang service memory usage through profiling and goroutine management, reducing cloud compute costs by 25%',
+        'Replaced manual scheduling and operational jobs on GCP with automation that kept internal tools and third-party systems in sync in real time.',
+        'Built backups and idempotent migration pipelines, so data moves between systems could be re-run safely without leaving anything inconsistent.',
       ],
-      techStack: 'Node.js, TypeScript, Golang, GCP (Cloud Functions, Pub/Sub, Cloud Run), Redis, PostgreSQL, Travis CI, Airtable, OpenAPI, GraphQL',
+      stack: ['Node.js', 'TypeScript', 'GCP'],
     },
     {
       id: 'stubenefits',
-      title: 'Fullstack Engineer',
+      title: 'Full Stack Engineer',
       company: 'Stubenefits',
-      location: 'United States (Remote)',
-      period: 'Jun 2020 – Jun 2021',
-      color: '#818cf8',
-      aiQuestions: [
-        'What was Stubenefits and what did he build there?',
-        'How did he handle GDPR compliance at Stubenefits?',
-        'Tell me about the Stripe and Plaid payment integration',
-      ],
+      via: 'contract',
+      location: 'Remote (US company)',
+      period: 'Jun 2020 to Jun 2021',
+      summary: '',
       highlights: [
-        'Architected GDPR-compliant Firestore data model with row-level security, encryption at rest, and automated PII data retention, reducing unauthorized access attempts by 95%',
-        'Redesigned compute layer migrating Node.js services to Golang Cloud Functions, improving API latency from 1.8s to 1.1s and cutting compute costs by 30% ($4K/month)',
-        'Built GitLab CI/CD pipelines with automated testing and blue-green deployments, eliminating manual release processes and reducing deployment errors by 90%',
-        'Led decomposition of monolithic architecture into 8 domain-based microservices following DDD principles, improving deployment frequency from weekly to daily',
-        'Integrated Stripe payment gateway and Plaid banking APIs, enabling secure real-time ACH transactions processing $500K+ monthly volume',
+        'Built Node.js services on Google App Engine integrating Stripe for payments and Plaid for bank data.',
+        'Redesigned the Firestore data model and security rules, cutting unauthorised access by 95% and bringing data handling in line with GDPR.',
       ],
-      techStack: 'GCP, Node.js, Golang, Firestore, Cloud Functions, App Engine, Docker, GitLab CI, Stripe API, Plaid API, Sentry',
+      stack: ['Node.js', 'GCP App Engine', 'Firestore', 'Stripe', 'Plaid'],
     },
     {
       id: 'tizeti',
-      title: 'Fullstack Engineer',
-      company: 'Tizeti Network Limited',
-      location: 'Remote',
-      period: 'Jul 2019 – Jan 2020',
-      color: '#34d399',
-      aiQuestions: [
-        "What's Facebook Magma and what did he contribute?",
-        'How did he bring 4G coverage to West Africa?',
-        'Tell me about the Kubernetes and EKS work at Tizeti',
-      ],
+      title: 'Full Stack Engineer',
+      company: 'Tizeti',
+      via: 'part-time',
+      location: 'Lagos, Nigeria',
+      period: 'Jun 2019 to Jan 2020',
+      summary: '',
       highlights: [
-        'Deployed and scaled AWS EKS clusters running Facebook Magma orchestrator for LTE core network, achieving 99.99% uptime serving 50K+ subscribers and increasing network capacity by 3x',
-        'Extended 4G LTE coverage to 5 new underserved regions across West Africa via custom gRPC services and REST APIs',
-        'Developed Node.js observability tooling with Prometheus metrics and Grafana dashboards, reducing Mean Time to Detect from 30 minutes to 12 minutes',
-        'Automated network provisioning workflows using Bash scripts and Kubernetes operators, improving deployment speed by 80%',
-        'Contributed 15+ pull requests to open-source Magma project earning committer status',
+        "Helped deploy and run Kubernetes clusters on AWS for Meta's Magma platform, extending 4G LTE coverage on Tizeti's network.",
+        'Built internal Node.js monitoring tools that helped the team find and fix incidents faster.',
       ],
-      techStack: 'Node.js, React, AWS (EKS, EC2, VPC), Docker, Kubernetes, Helm, Prometheus, Grafana, gRPC, Bash',
+      stack: ['Kubernetes', 'AWS', 'Node.js'],
     },
   ],
+
   projects: [
     {
       id: 'ragbench',
       url: 'https://github.com/phirmware/ragbench',
-      title: 'RAGBench — RAG Evaluation Framework',
-      shortDesc: 'Open-source benchmarking tool for evaluating and comparing RAG pipelines',
+      linkLabel: 'GitHub',
+      title: 'RAGBench',
+      period: '2026',
+      role: 'Open source',
       description:
-        'Built an open-source benchmarking framework for rigorously evaluating RAG pipeline quality using the Vectara Open RAGBench dataset — 397 arXiv papers and 3,045 real-world questions. Implements MRR, nDCG, Recall@K, and Precision@K metrics across multiple embedding providers (OpenAI, Ollama) with semantic chunking and an interactive dashboard for comparing evaluation runs side-by-side.',
-      tech: ['Node.js', 'TypeScript', 'Qdrant', 'OpenAI', 'Ollama', 'Express.js', 'RAG'],
-      impact: 'Evaluates RAG quality across 3,045 real-world questions with multi-provider embedding support',
-      questions: [
-        'What problem does RAGBench solve?',
-        'What metrics does RAGBench use to evaluate RAG pipelines?',
-        'How does RAGBench compare different embedding providers?',
-      ],
-      color: 'from-cyan-500/20 to-blue-500/20',
-      accentColor: '#22d3ee',
-    },
-    {
-      id: 'clouddley',
-      url: 'https://clouddley.com',
-      title: 'Clouddley — Self-Hosted PaaS',
-      shortDesc: 'Co-founded a self-hosted PaaS: deploy apps & databases to your own VPS',
-      description:
-        'Co-founded and led technical architecture as CTO for Clouddley — a self-hosted Platform-as-a-Service with the tagline "Deploy anywhere. Own everything." Enables developers to deploy apps, databases, and AI workloads to their own VPS with zero-downtime deployments, one-click database provisioning (PostgreSQL, MySQL, Redis, MongoDB, RabbitMQ), managed SSL, DDoS protection, and multi-cloud flexibility — no DevOps expertise required.',
-      tech: ['Platform Engineering', 'Docker', 'Multi-cloud', 'PostgreSQL', 'Redis', 'SSL', 'Load Balancing'],
-      impact: 'Live in production with real users; serving engineering teams from MVPs to millions of users',
-      questions: [
-        'What is Clouddley and what problem does it solve?',
-        'What was your role as CTO at Clouddley?',
-        'How does Clouddley compare to Heroku or Railway?',
-      ],
-      color: 'from-violet-500/20 to-indigo-500/20',
-      accentColor: '#a78bfa',
+        'A benchmark for RAG pipelines on the Vectara Open RAGBench dataset (397 arXiv papers, 3,045 questions). It compares embedding models, chunking strategies and retrieval settings, scores them with MRR, nDCG and recall, and has a dashboard to compare runs side by side.',
+      tech: ['Node.js', 'Qdrant', 'OpenAI', 'Ollama'],
+      question: 'What is RAGBench and why did he build it?',
     },
     {
       id: 'i-human',
       url: 'https://github.com/phirmware/i-human',
-      title: 'i-human — Cognitive Memory CLI',
-      shortDesc: 'Agentic CLI that simulates human memory with working, short-term & long-term layers',
+      linkLabel: 'GitHub',
+      title: 'i-human',
+      period: '2026',
+      role: 'Open source',
       description:
-        'Built a local-first agentic CLI that models human cognitive memory architecture. Conducts multi-turn LLM conversations with persistent memory across sessions using three layers — working, short-term, and long-term — with vector embedding-based semantic retrieval, salience-based memory decay, automatic consolidation, and append-only Markdown audit logs. Fully pluggable: works with both OpenAI and local Ollama models.',
-      tech: ['TypeScript', 'OpenAI', 'Ollama', 'SQLite', 'Vector Embeddings', 'Agentic AI'],
-      impact: 'Local-first, privacy-preserving cognitive memory simulation with full memory lifecycle management',
-      questions: [
-        'How does i-human simulate human memory?',
-        'What inspired the three-layer memory architecture?',
-        'How does memory decay and consolidation work in i-human?',
-      ],
-      color: 'from-emerald-500/20 to-teal-500/20',
-      accentColor: '#34d399',
+        'A local-first memory CLI for LLMs, modelled on how human memory works. Memories move from working to short-term to long-term through consolidation, fade over time unless pinned, and are found with hybrid search (vectors, keywords and recency). Works with OpenAI or local Ollama models.',
+      tech: ['TypeScript', 'SQLite', 'Embeddings', 'Tool calling'],
+      question: 'How does i-human model memory?',
+    },
+    {
+      id: 'clouddley',
+      url: 'https://clouddley.com',
+      linkLabel: 'clouddley.com',
+      title: 'Clouddley',
+      period: '2022 to 2025',
+      role: 'Co-founder, engineering lead',
+      description:
+        'Let teams deploy apps, databases and message brokers to their own servers and VMs with a managed-platform experience. Zero-downtime deploys to plain VMs with instant rollback, one-click Postgres, MySQL, MongoDB, Redis, NATS and RabbitMQ, and a Go CLI. Took it from an AWS-only first release to v2 in late 2025, outside my day job.',
+      tech: ['Go', 'Docker', 'VMs', 'Postgres'],
+      question: 'What did he learn from building Clouddley?',
     },
   ],
-  education: {
-    degree: 'Bachelor of Engineering (B.Eng), Electrical and Electronics Engineering',
-    university: 'University of Port Harcourt, Nigeria',
+
+  skills: {
+    Languages: ['TypeScript / Node.js', 'Go', 'Python'],
+    Systems: [
+      'Event-driven architecture',
+      'Idempotency and exactly-once processing',
+      'Concurrency control',
+      'Change data capture',
+      'Webhooks',
+      'Background workers',
+    ],
+    Infrastructure: ['AWS (ECS, EC2, serverless)', 'GCP', 'Kubernetes', 'Docker', 'Redis', 'Datadog APM', 'Terraform'],
+    AI: ['LLM agents', 'RAG', 'Evals'],
   },
-  leadership: [
-    'Led architecture review board establishing RFC process for technical decision-making',
-    'Championed shift-left testing culture, increasing code coverage from 45% to 85% and reducing production bugs by 60%',
-    'Established on-call rotation and incident response playbooks, training engineers on SRE practices',
-    'Authored internal technical documentation and runbooks, reducing onboarding time by 50%',
+
+  education: [
+    { title: 'BEng Electrical and Electronics Engineering', place: 'University of Port Harcourt', year: '2021' },
+    { title: 'Google Generative AI Leader', place: 'Certification', year: '2026' },
   ],
 }
 
 export type ResumeData = typeof resumeData
 export type Project = (typeof resumeData.projects)[number]
 export type Experience = (typeof resumeData.experience)[number]
+export type CaseStudy = CaseStudyT

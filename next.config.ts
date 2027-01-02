@@ -1,9 +1,9 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  // Ensure the embeddings JSON is included in Vercel's serverless function bundle
+  // The assistant reads the knowledge base from disk, so ship it with the function
   outputFileTracingIncludes: {
-    '/api/ask': ['./data/embeddings.json'],
+    '/api/ask': ['./knowledge-base.md'],
   },
 }
 

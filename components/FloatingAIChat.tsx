@@ -10,14 +10,13 @@ const GREETING: Message = {
   id: 'greeting',
   role: 'assistant',
   content:
-    "Hey! I'm Chibu's AI assistant — ask me anything about his background, projects, or experience. I'm grounded in real data so no hallucinations. What would you like to know?",
+    "Hi, I'm Chibuzor's AI assistant. Ask me about his work, projects or background. I only answer from what he's written about himself, so if I don't know, I'll say so.",
   createdAt: new Date(),
 }
 
-// 1 minute of inactivity after the last question → email notification fires
+// 5 seconds after the last question, an email notification fires
 const NOTIFY_DEBOUNCE_MS = 5_000
 import { useRateLimit, MAX_QUESTIONS } from '@/hooks/useRateLimit'
-import { resumeData } from '@/lib/resume-data'
 
 // ---- Context entry shape ----
 interface ContextEntry {
@@ -26,55 +25,108 @@ interface ContextEntry {
   questions: [string, string, string]
 }
 
-// ---- Static section contexts ----
+// ---- Suggested questions per section ----
 const SECTION_CONTEXT: Record<string, ContextEntry> = {
-  hero: {
-    label: 'Home',
-    color: '#22d3ee',
+  approach: {
+    label: 'How I work',
+    color: '#2dd4bf',
     questions: [
-      'Give me the 30-second pitch on Chibuzor',
-      'Is he available for hire?',
-      'What makes him stand out?',
+      'How does he decide which problems are worth fixing?',
+      'How does he roll out risky changes safely?',
+      'How does he get other teams on board?',
     ],
   },
-  about: {
-    label: 'About',
+  hero: {
+    label: 'Home',
+    color: '#2dd4bf',
+    questions: [
+      'Give me the 30-second version of his background',
+      'What kind of problems does he like working on?',
+      'How does he use AI in his day job?',
+    ],
+  },
+  work: {
+    label: 'Selected work',
+    color: '#38bdf8',
+    questions: [
+      'How did he improve identity name matching?',
+      'Why did he move from dual writes to change data capture?',
+      'How does he make event processing exactly-once?',
+    ],
+  },
+  experience: {
+    label: 'Experience',
     color: '#818cf8',
     questions: [
-      'How many years of experience does he have?',
-      'What cloud platforms has he worked on?',
-      'Tell me about his AI & LLM work',
+      'What does he work on at IAG Loyalty?',
+      'Which airline programmes does his work cover?',
+      'What did he do before IAG Loyalty?',
     ],
   },
   projects: {
     label: 'Projects',
-    color: '#a78bfa',
+    color: '#38bdf8',
     questions: [
       'What is RAGBench and why did he build it?',
-      'Tell me about Clouddley and his role as CTO',
-      'How does i-human simulate human memory?',
+      'How does i-human model memory?',
+      'What did he learn from building Clouddley?',
+    ],
+  },
+  about: {
+    label: 'About',
+    color: '#fbbf24',
+    questions: [
+      'How did he get into software engineering?',
+      'Why backend rather than frontend?',
+      'How does he approach system design?',
     ],
   },
   contact: {
     label: 'Contact',
-    color: '#34d399',
+    color: '#fbbf24',
     questions: [
-      'Is he open to new opportunities?',
-      'Where is he based?',
-      'What kind of roles is he looking for?',
+      "What's the best way to reach him?",
+      'What topics is he happy to talk about?',
+      'Does he mentor other engineers?',
+    ],
+  },
+  'exp-iag': {
+    label: 'IAG Loyalty',
+    color: '#2dd4bf',
+    questions: [
+      'What does he work on at IAG Loyalty?',
+      'Tell me about the partner webhook platform',
+      'How did partner onboarding go from 4 months to 1?',
+    ],
+  },
+  'exp-outlier': {
+    label: 'Outlier.org',
+    color: '#38bdf8',
+    questions: [
+      'What did he build at Outlier.org?',
+      'Why did his migration pipelines need to be idempotent?',
+      'What did he automate on GCP?',
+    ],
+  },
+  'exp-stubenefits': {
+    label: 'Stubenefits',
+    color: '#818cf8',
+    questions: [
+      'What did he build at Stubenefits?',
+      'How did he cut unauthorised access by 95%?',
+      'How did he integrate Stripe and Plaid?',
+    ],
+  },
+  'exp-tizeti': {
+    label: 'Tizeti',
+    color: '#fbbf24',
+    questions: [
+      'What did he do on the Magma project at Tizeti?',
+      'How did he get into Kubernetes?',
+      'What monitoring tools did he build at Tizeti?',
     ],
   },
 }
-
-// ---- Dynamically add one entry per company from resume data ----
-// Key: "exp-{job.id}" — matches the id="" attributes on each experience card
-resumeData.experience.forEach(job => {
-  SECTION_CONTEXT[`exp-${job.id}`] = {
-    label: job.company,
-    color: job.color,
-    questions: job.aiQuestions as [string, string, string],
-  }
-})
 
 interface FloatingAIChatProps {
   isOpen: boolean
@@ -90,7 +142,7 @@ function TypingDots() {
       {[0, 1, 2].map(i => (
         <motion.div
           key={i}
-          className="w-1.5 h-1.5 rounded-full bg-cyan-400"
+          className="w-1.5 h-1.5 rounded-full bg-teal-400"
           animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }}
         />
@@ -119,7 +171,7 @@ function RateLimitedInput({ secondsLeft }: { secondsLeft: number }) {
       <p className="text-xs text-slate-400 leading-relaxed">
         <span className="text-white font-semibold">Whoa, easy there!</span> Even AI assistants need
         a breather after {MAX_QUESTIONS} questions. I&apos;ll be back in{' '}
-        <span className="text-cyan-400 font-bold tabular-nums">
+        <span className="text-teal-400 font-bold tabular-nums">
           {secondsLeft >= 60
             ? `${Math.ceil(secondsLeft / 60)}m`
             : `${secondsLeft}s`}
@@ -129,7 +181,7 @@ function RateLimitedInput({ secondsLeft }: { secondsLeft: number }) {
       {/* Countdown progress bar */}
       <div className="h-1 rounded-full bg-white/8 overflow-hidden">
         <motion.div
-          className="h-full bg-gradient-to-r from-cyan-500 to-violet-500 rounded-full"
+          className="h-full bg-gradient-to-r from-teal-500 to-indigo-500 rounded-full"
           initial={{ width: '0%' }}
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.5, ease: 'linear' }}
@@ -160,17 +212,18 @@ export default function FloatingAIChat({
 
   const ctx: ContextEntry = SECTION_CONTEXT[activeSection] ?? SECTION_CONTEXT['hero']
 
-  const { messages, input, handleInputChange, handleSubmit, isLoading, setInput, setMessages } =
+  const { messages, input, handleInputChange, handleSubmit, isLoading, setInput, setMessages, error } =
     useChat({
       api: '/api/ask',
       body: { section: activeSection },
       initialMessages: [GREETING],
     })
 
-  // Auto-scroll to latest message
+  // Auto-scroll the message list only (scrollIntoView would also scroll the page)
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+    const list = messagesEndRef.current?.parentElement
+    if (list) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' })
+  }, [messages, error])
 
   // Handle a pending question piped in from a project card
   useEffect(() => {
@@ -240,7 +293,8 @@ export default function FloatingAIChat({
     inputRef.current?.focus()
   }
 
-  const unreadCount = messages.filter(m => m.role === 'assistant').length
+  // Don't count the greeting as unread
+  const unreadCount = messages.filter(m => m.role === 'assistant' && m.id !== 'greeting').length
 
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-3">
@@ -254,9 +308,9 @@ export default function FloatingAIChat({
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
             className="w-[calc(100vw-2rem)] max-w-sm sm:max-w-96 rounded-2xl overflow-hidden
                        shadow-2xl shadow-black/50 border border-white/10 flex flex-col
-                       max-h-[48dvh] sm:max-h-[calc(100dvh-5rem)]"
+                       max-h-[70dvh] sm:max-h-[calc(100dvh-7rem)]"
             style={{
-              background: 'rgba(10, 13, 25, 0.97)',
+              background: 'rgba(13, 17, 24, 0.97)',
               backdropFilter: 'blur(20px)',
               WebkitBackdropFilter: 'blur(20px)',
               transformOrigin: 'bottom right',
@@ -264,13 +318,12 @@ export default function FloatingAIChat({
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3
-                            bg-gradient-to-r from-cyan-500/10 to-violet-500/10
+                            bg-gradient-to-r from-teal-500/10 to-indigo-500/10
                             border-b border-white/5">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                <span className="text-sm font-semibold text-white">Chibu AI</span>
-                <span className="text-xs text-slate-500 font-mono">· online</span>
-              </div>
+                <div className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
+                <span className="text-sm font-semibold text-white">Ask about Chibuzor</span>
+                              </div>
               <div className="flex items-center gap-3">
                 {/* Questions-left indicator */}
                 {!isBlocked && (
@@ -287,13 +340,15 @@ export default function FloatingAIChat({
                     }}
                     className="p-1 text-slate-600 hover:text-slate-400 transition-colors"
                     title="Reset chat"
+                    aria-label="Reset chat"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
                 )}
                 <button
                   onClick={onToggle}
-                  className="p-1 text-slate-600 hover:text-white transition-colors"
+                  aria-label="Close chat"
+                  className="p-1 text-slate-400 hover:text-white transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -360,20 +415,20 @@ export default function FloatingAIChat({
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
                         message.role === 'user'
-                          ? 'bg-gradient-to-br from-violet-500 to-indigo-600'
-                          : 'bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-400/30'
+                          ? 'bg-gradient-to-br from-indigo-500 to-indigo-600'
+                          : 'bg-gradient-to-br from-teal-500/20 to-indigo-500/20 border border-teal-400/30'
                       }`}
                     >
                       {message.role === 'user' ? (
                         <User className="w-3 h-3 text-white" />
                       ) : (
-                        <Bot className="w-3 h-3 text-cyan-400" />
+                        <Bot className="w-3 h-3 text-teal-400" />
                       )}
                     </div>
                     <div
-                      className={`max-w-[78%] rounded-xl px-3 py-2 text-xs leading-relaxed ${
+                      className={`max-w-[80%] rounded-xl px-3 py-2 text-[13px] leading-relaxed whitespace-pre-wrap ${
                         message.role === 'user'
-                          ? 'bg-gradient-to-br from-cyan-600 to-violet-600 text-white rounded-br-sm'
+                          ? 'bg-gradient-to-br from-teal-600 to-indigo-600 text-white rounded-br-sm'
                           : 'bg-white/5 border border-white/8 text-slate-300 rounded-bl-sm'
                       } ${
                         message.role === 'assistant' && isLoading && idx === messages.length - 1
@@ -393,13 +448,20 @@ export default function FloatingAIChat({
                   animate={{ opacity: 1, y: 0 }}
                   className="flex items-end gap-2"
                 >
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-400/30 flex items-center justify-center shrink-0">
-                    <Bot className="w-3 h-3 text-cyan-400" />
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-teal-500/20 to-indigo-500/20 border border-teal-400/30 flex items-center justify-center shrink-0">
+                    <Bot className="w-3 h-3 text-teal-400" />
                   </div>
                   <div className="bg-white/5 border border-white/8 rounded-xl rounded-bl-sm">
                     <TypingDots />
                   </div>
                 </motion.div>
+              )}
+
+              {error && !isLoading && (
+                <p role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[13px] leading-relaxed text-amber-200">
+                  Sorry, I couldn&apos;t answer that just now. Please try again, or email Chibuzor at{' '}
+                  <a href="mailto:chibuzor.ojukwu@gmail.com" className="underline">chibuzor.ojukwu@gmail.com</a>.
+                </p>
               )}
 
               <div ref={messagesEndRef} />
@@ -431,19 +493,21 @@ export default function FloatingAIChat({
                         value={input}
                         onChange={handleInputChange}
                         placeholder="Ask something..."
+                        aria-label="Your question"
                         disabled={isLoading}
-                        className="flex-1 px-3 py-2 rounded-xl text-xs
+                        className="flex-1 px-3 py-2 rounded-xl text-base sm:text-xs
                                    bg-white/5 border border-white/8 text-white placeholder-slate-600
-                                   focus:outline-none focus:border-cyan-400/40 focus:ring-1 focus:ring-cyan-400/15
+                                   focus:outline-none focus:border-teal-400/40 focus:ring-1 focus:ring-teal-400/15
                                    disabled:opacity-50 transition-colors"
                         maxLength={500}
                       />
                       <motion.button
                         type="submit"
+                        aria-label="Send"
                         disabled={isLoading || !input.trim()}
-                        className="p-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white
+                        className="p-2 rounded-xl bg-gradient-to-r from-teal-500 to-indigo-600 text-white
                                    disabled:opacity-40 disabled:cursor-not-allowed
-                                   hover:from-cyan-400 hover:to-violet-500 transition-all duration-200"
+                                   hover:from-teal-400 hover:to-indigo-500 transition-all duration-200"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.9 }}
                       >
@@ -466,17 +530,17 @@ export default function FloatingAIChat({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 12 }}
             transition={{ duration: 0.2, delay: 0.1 }}
-            className="flex items-center self-end mb-1"
+            className="hidden sm:flex items-center self-end mb-1"
           >
             <button
               onClick={onToggle}
               className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium
-                         bg-gradient-to-r from-cyan-500/10 to-violet-500/10
-                         border border-white/10 text-slate-300 hover:text-white
-                         hover:border-cyan-400/30 transition-all duration-200 shadow-lg"
+                         bg-white border border-slate-200 text-slate-700 hover:text-slate-900
+                         dark:bg-[#0f1320] dark:border-white/10 dark:text-slate-300 dark:hover:text-white
+                         hover:border-teal-400/50 transition-all duration-200 shadow-lg"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
-              Chat with me
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse shrink-0" />
+              Ask my AI assistant
             </button>
           </motion.div>
         )}
@@ -485,9 +549,11 @@ export default function FloatingAIChat({
       {/* ---- Floating toggle button ---- */}
       <motion.button
         onClick={onToggle}
+        aria-label={isOpen ? 'Close AI assistant' : 'Open AI assistant'}
+        aria-expanded={isOpen}
         className="relative w-14 h-14 rounded-full flex items-center justify-center
-                   bg-gradient-to-br from-cyan-500 to-violet-600
-                   shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50
+                   bg-gradient-to-br from-teal-500 to-indigo-600
+                   shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50
                    transition-shadow duration-300"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.92 }}
@@ -521,21 +587,13 @@ export default function FloatingAIChat({
           <motion.span
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-cyan-400 text-slate-900
+            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-teal-400 text-slate-900
                        text-xs font-bold flex items-center justify-center"
           >
             {unreadCount}
           </motion.span>
         )}
 
-        {/* Pulse ring when closed */}
-        {!isOpen && (
-          <motion.span
-            className="absolute inset-0 rounded-full bg-violet-500/40"
-            animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0, 0.5] }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        )}
       </motion.button>
     </div>
   )

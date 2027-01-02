@@ -1,38 +1,42 @@
 'use client'
 
 import { useCallback, useState } from 'react'
+import { MotionConfig } from 'framer-motion'
 import NavBar from '@/components/NavBar'
 import Hero from '@/components/Hero'
-import About from '@/components/About'
+import HowIWork from '@/components/HowIWork'
+import SelectedWork from '@/components/SelectedWork'
+import Experience from '@/components/Experience'
 import Projects from '@/components/Projects'
+import About from '@/components/About'
 import Contact from '@/components/Contact'
 import FloatingAIChat from '@/components/FloatingAIChat'
 import { useActiveSection } from '@/hooks/useActiveSection'
 
-// Includes both top-level section IDs and individual experience card IDs.
-// IntersectionObserver picks whichever element is most visible — small cards
-// naturally win over large sections when fully in view (ratio closer to 1.0).
+// Top-level sections plus individual experience cards. IntersectionObserver
+// picks whichever is most visible, so the chat can suggest relevant questions.
 const SECTION_IDS = [
   'hero',
-  'about',
+  'approach',
+  'work',
+  'experience',
   'projects',
+  'about',
   'contact',
-  'exp-mindera',
+  'exp-iag',
   'exp-outlier',
   'exp-stubenefits',
   'exp-tizeti',
 ]
 
 export default function Home() {
-  const [aiOpen, setAiOpen] = useState(true)
+  // Closed by default so the chat never covers the hero, especially on mobile
+  const [aiOpen, setAiOpen] = useState(false)
   const [pendingQuestion, setPendingQuestion] = useState<string | undefined>()
 
-  // Tracks the section currently most visible in the viewport —
-  // works via IntersectionObserver so it works on mobile (no mouse needed)
   const activeSection = useActiveSection(SECTION_IDS, 'hero')
 
-  // Section param is ignored — FloatingAIChat tracks section via IntersectionObserver
-  const handleAskQuestion = useCallback((question: string, _section?: string) => {
+  const handleAskQuestion = useCallback((question: string) => {
     setPendingQuestion(question)
     setAiOpen(true)
   }, [])
@@ -40,24 +44,19 @@ export default function Home() {
   const handleOpenChat = useCallback(() => setAiOpen(true), [])
 
   return (
-    <main className="min-h-screen bg-[#080b14] dark:bg-[#080b14] bg-slate-50 transition-colors duration-500">
-      <NavBar onOpenChat={handleOpenChat} />
+    <MotionConfig reducedMotion="user">
+      <NavBar onOpenChat={handleOpenChat} activeSection={activeSection} />
 
-      <Hero onOpenChat={handleOpenChat} />
+      <main id="main" className="min-h-screen">
+        <Hero onOpenChat={handleOpenChat} />
+        <HowIWork />
+        <SelectedWork onAskQuestion={handleAskQuestion} />
+        <Experience />
+        <Projects onAskQuestion={handleAskQuestion} />
+        <About />
+        <Contact />
+      </main>
 
-      <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-      <About onAskQuestion={handleAskQuestion} />
-
-      <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-      <Projects onAskQuestion={handleAskQuestion} />
-
-      <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-      <Contact />
-
-      {/* Floating AI chat — always visible, section-aware via IntersectionObserver */}
       <FloatingAIChat
         isOpen={aiOpen}
         onToggle={() => setAiOpen(o => !o)}
@@ -65,6 +64,6 @@ export default function Home() {
         pendingQuestion={pendingQuestion}
         onClearPendingQuestion={() => setPendingQuestion(undefined)}
       />
-    </main>
+    </MotionConfig>
   )
 }

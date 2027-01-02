@@ -1,118 +1,64 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { Github, Linkedin, Mail, MapPin } from 'lucide-react'
 import { resumeData } from '@/lib/resume-data'
+import { Reveal } from './ui'
+
+const { contact } = resumeData
 
 const LINKS = [
-  {
-    icon: Mail,
-    label: 'Email',
-    value: resumeData.contact.email,
-    href: `mailto:${resumeData.contact.email}`,
-    color: '#22d3ee',
-  },
-  {
-    icon: Linkedin,
-    label: 'LinkedIn',
-    value: `linkedin.com/in/${resumeData.contact.linkedinHandle}`,
-    href: resumeData.contact.linkedin,
-    color: '#818cf8',
-  },
-  {
-    icon: Github,
-    label: 'GitHub',
-    value: `github.com/${resumeData.contact.githubHandle}`,
-    href: resumeData.contact.github,
-    color: '#a78bfa',
-  },
+  { icon: Mail, label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+  { icon: Linkedin, label: 'LinkedIn', value: `in/${contact.linkedinHandle}`, href: contact.linkedin },
+  { icon: Github, label: 'GitHub', value: contact.githubHandle, href: contact.github },
 ]
 
 export default function Contact() {
   return (
-    <section id="contact" className="py-24 px-4 sm:px-6 relative overflow-hidden">
-      {/* Background accent */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full opacity-20"
-          style={{
-            background: 'radial-gradient(ellipse, rgba(139,92,246,0.3) 0%, transparent 70%)',
-            filter: 'blur(60px)',
-          }}
-        />
-      </div>
+    <section id="contact" className="scroll-mt-20 pt-20 pb-10">
+      <div className="mx-auto max-w-5xl px-5 sm:px-8">
+        <Reveal>
+          <div className="card relative overflow-hidden p-8 sm:p-12">
+            <div
+              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-70"
+              style={{ background: 'radial-gradient(circle, rgba(45,212,191,0.14) 0%, transparent 70%)', filter: 'blur(30px)' }}
+              aria-hidden
+            />
+            <p className="text-xs font-mono uppercase tracking-[0.2em] text-teal-700 dark:text-teal-400">Contact</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">Let&apos;s talk</h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-400">
+              I&apos;m always happy to talk about event-driven systems, reliability, and making LLM tooling you can trust.
+              Email is the quickest way to reach me.
+            </p>
 
-      <div className="max-w-4xl mx-auto relative z-10">
-        {/* Header */}
-        <div className="text-center mb-14">
-          <span className="text-xs font-mono text-cyan-400 dark:text-cyan-400 text-cyan-600 uppercase tracking-widest">
-            // get in touch
-          </span>
-          <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
-            Let&apos;s Build Something Great
-          </h2>
-          <div className="mt-3 mx-auto w-16 h-1 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500" />
-          <p className="mt-4 text-slate-500 dark:text-slate-400 max-w-md mx-auto text-sm leading-relaxed">
-            Currently based in Leicester, UK and open to senior engineering roles —
-            remote, hybrid, or on-site. Let&apos;s talk.
-          </p>
-        </div>
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              {LINKS.map(({ icon: Icon, label, value, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={href.startsWith('http') ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-teal-600
+                             dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-teal-400/60"
+                >
+                  <Icon className="h-5 w-5 shrink-0 text-teal-700 dark:text-teal-300" aria-hidden />
+                  <span className="min-w-0">
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">{label}</span>
+                    <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-100">{value}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
 
-        {/* Contact cards */}
-        <div className="grid sm:grid-cols-3 gap-4 mb-12">
-          {LINKS.map(({ icon: Icon, label, value, href, color }, i) => (
-            <motion.a
-              key={label}
-              href={href}
-              target={href.startsWith('http') ? '_blank' : undefined}
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="glass-card rounded-2xl p-5 flex flex-col items-center text-center gap-3 gradient-border
-                         hover:bg-white/5 dark:hover:bg-white/5 transition-colors duration-200 group"
-              whileHover={{ y: -4 }}
-              whileTap={{ scale: 0.97 }}
-            >
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center"
-                style={{ background: `${color}15`, border: `1px solid ${color}30` }}
-              >
-                <Icon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" style={{ color }} />
-              </div>
-              <div>
-                <p className="text-xs text-slate-600 dark:text-slate-600 font-mono uppercase tracking-wide mb-0.5">
-                  {label}
-                </p>
-                <p className="text-sm text-slate-700 dark:text-slate-300 break-all">{value}</p>
-              </div>
-            </motion.a>
-          ))}
-        </div>
+            <p className="mt-6 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+              <MapPin className="h-4 w-4" aria-hidden /> {contact.location}
+            </p>
+          </div>
+        </Reveal>
 
-        {/* Location badge */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="flex items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-600"
-        >
-          <MapPin className="w-4 h-4 text-cyan-400" />
-          <span>{resumeData.contact.location}</span>
-        </motion.div>
-
-        {/* Footer */}
-        <div className="mt-16 pt-8 border-t border-white/5 dark:border-white/5 border-slate-200
-                        flex flex-col sm:flex-row items-center justify-between gap-4">
-          <span className="font-mono text-sm gradient-text font-semibold">chibu.dev</span>
-          <p className="text-xs text-slate-600 dark:text-slate-700">
-            Built with Next.js · Tailwind CSS · Framer Motion · Claude AI
-          </p>
-          <p className="text-xs text-slate-600 dark:text-slate-700">
-            © {new Date().getFullYear()} Chibuzor Ojukwu
-          </p>
-        </div>
+        <footer className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row dark:border-white/10 dark:text-slate-500">
+          <p>© {new Date().getFullYear()} Chibuzor Ojukwu</p>
+          <p>Built with Next.js, Tailwind CSS and Framer Motion. Assistant runs on OpenAI.</p>
+        </footer>
       </div>
     </section>
   )

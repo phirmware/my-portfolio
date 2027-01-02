@@ -1,79 +1,61 @@
-# Chibuzor Ojukwu — Portfolio
+# Chibuzor Ojukwu: personal site
 
-A visually stunning, AI-powered one-page portfolio built with **Next.js 15**, **Tailwind CSS**, **Framer Motion**, and a **RAG-powered AI assistant** backed by SQLite FTS5.
+One-page portfolio with an AI assistant that answers questions about my work. Built with Next.js 15, Tailwind CSS and Framer Motion.
 
-## Quick Start
+## Quick start
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Set your Anthropic API key
-cp .env.example .env.local
-# Edit .env.local and add: ANTHROPIC_API_KEY=your_key_here
-
-# 3. Seed the database (auto-runs on build too)
-npm run seed
-
-# 4. Start dev server
-npm run dev
+cp .env.example .env.local   # add OPENAI_API_KEY
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
-
-## Deploy to Vercel
-
-1. Push this repo to GitHub (include `data/portfolio.db` — it's the knowledge base)
-2. Import the repo in [vercel.com](https://vercel.com)
-3. Add environment variable: `ANTHROPIC_API_KEY`
-4. Deploy — the `prebuild` script regenerates the database automatically on Vercel
-
-## How the AI Works
+## How the assistant works
 
 ```
-User question
+Visitor question
      ↓
-FTS5 search on portfolio.db (SQLite full-text search)
+/api/ask checks origin and length
      ↓
-Top 5 relevant chunks retrieved as context
+Whole knowledge-base.md goes in the system prompt
      ↓
-Claude claude-3-5-haiku-20241022 generates a streamed response
-     ↓
-Real-time streaming displayed in the chat UI
+gpt-4o-mini streams the answer (Vercel AI SDK)
 ```
 
-## Project Structure
+The knowledge base is small (a few thousand tokens), so the model reads all of it on every question instead of doing vector search. There is no embeddings file to regenerate: edit `knowledge-base.md`, push, and the assistant is up to date. If the knowledge base grows past roughly 50k tokens, move back to retrieval.
+
+Guard rails: answers only from the knowledge base, no invented numbers, and a client-side limit of 5 questions per visitor with a 5-minute cooldown. Questions asked are emailed to me (`/api/notify`).
+
+## Updating content
+
+- Page content: `lib/resume-data.ts`
+- Assistant knowledge: `knowledge-base.md`
+
+Keep both in step with the CV. Every number should come from the CV.
+
+## Project structure
 
 ```
 app/
-  layout.tsx          Root layout with ThemeProvider
-  page.tsx            Main page — coordinates section → AI chat state
-  globals.css         Global styles, CSS variables, animations
-  api/ask/route.ts    Streaming RAG endpoint (Node.js runtime)
-
+  layout.tsx            Fonts, metadata, theme provider
+  page.tsx              Page layout and chat state
+  opengraph-image.tsx   Social share image
+  api/ask/route.ts      Assistant endpoint
+  api/notify/route.ts   Emails questions visitors ask
 components/
-  NavBar.tsx          Sticky nav with scroll-aware blur + mobile menu
-  Hero.tsx            Full-viewport hero with animated orbs + typewriter
-  About.tsx           Bio, skills grid, experience timeline
-  Projects.tsx        Project cards with hover AI-question overlays
-  AIChat.tsx          Streaming chat interface with suggested questions
-  Contact.tsx         Contact links + footer
-  ThemeToggle.tsx     Dark/light mode toggle
-
-lib/
-  resume-data.ts      Single source of truth for all portfolio content
-  db.ts               SQLite RAG retrieval (FTS5 full-text search)
-
-scripts/
-  seed-db.ts          Populates data/portfolio.db from resume-data.ts
-
-data/
-  portfolio.db        Pre-seeded SQLite database (committed to git)
+  Hero, SelectedWork, Experience, Projects, About, Contact
+  NavBar, ThemeToggle, FloatingAIChat, ui.tsx
+hooks/
+  useActiveSection.ts   Which section is on screen (drives chat suggestions)
+  useRateLimit.ts       Client-side question limit
+lib/resume-data.ts      Content for the page
+knowledge-base.md       Content for the assistant
 ```
 
-## Environment Variables
+## Environment variables
 
 | Variable | Description |
-|----------|-------------|
-| `ANTHROPIC_API_KEY` | Required. Get from [console.anthropic.com](https://console.anthropic.com) |
-| `DB_PATH` | Optional. Defaults to `./data/portfolio.db` |
+| --- | --- |
+| `OPENAI_API_KEY` | Required for the assistant |
+| `NEXT_PUBLIC_SITE_URL` | Production URL, used for allowed origins and metadata |
+| `NOTIFY_EMAIL_USER`, `NOTIFY_EMAIL_PASS` | Gmail account and app password for question notifications |
